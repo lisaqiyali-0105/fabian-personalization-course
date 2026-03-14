@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personalization PM — Fabian's Crash Course</title>
+<style>
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --ink: #1A1A1A;
+  --ink-light: #555;
+  --ink-muted: #888;
+  --blue: #1E4D8C;
+  --blue-mid: #2560B0;
+  --blue-light: #EEF3FB;
+  --yellow: #FFC220;
+  --yellow-light: #FFF8E7;
+  --green: #1A7F4B;
+  --green-light: #E8F5EE;
+  --orange: #C85A00;
+  --orange-light: #FEF0E6;
+  --purple: #5C3D8F;
+  --purple-light: #F0EBFA;
+  --border: #E8E8E4;
+  --sidebar-w: 240px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  font-size: 16px;
+  display: flex;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--blue);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  z-index: 100;
+}
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo .title {
+  color: var(--yellow); font-weight: 800; font-size: 14px;
+  line-height: 1.3; display: block;
+}
+.sidebar-logo .subtitle {
+  color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 3px;
+  display: block;
+}
+.sidebar-nav { padding: 10px 0; flex: 1; }
+.nav-section-label {
+  color: rgba(255,255,255,0.35);
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.1em; padding: 12px 18px 4px;
+}
+
+.answer-img {
+  width: 100%; height: 150px;
+  border-radius: var(--radius-sm);
+  overflow: hidden; margin: 16px 0;
+  position: relative;
+}
+.answer-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: saturate(0.6) brightness(0.85);
+}
+.answer-img::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(30,77,140,0.25) 0%, transparent 60%);
+  pointer-events: none;
+}
+.read-more {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--ink-muted);
+}
+.read-more a { color: var(--blue-mid); text-decoration: none; cursor: pointer; }
+.read-more a:hover { text-decoration: underline; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 18px; cursor: pointer;
+  color: rgba(255,255,255,0.72); font-size: 13.5px; font-weight: 500;
+  transition: all 0.12s; border-radius: 0;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+}
+.nav-item:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.95);
+}
+.nav-item.active {
+  background: rgba(255,255,255,0.12);
+  color: #fff; font-weight: 600;
+  border-left-color: var(--yellow);
+}
+.nav-item .nav-icon {
+  width: 22px; height: 22px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  color: white;
+}
+.sidebar-footer {
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 11px; color: rgba(255,255,255,0.35);
+  line-height: 1.5;
+}
+
+/* ── MAIN ── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 52px;
+  display: flex; align-items: center; gap: 8px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar .breadcrumb {
+  font-size: 13px; color: var(--ink-muted); display: flex;
+  align-items: center; gap: 6px;
+}
+.topbar .breadcrumb .sep { color: var(--border); }
+.topbar .breadcrumb .current { color: var(--ink); font-weight: 600; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── CONTENT WRAP ── */
+.content { max-width: 760px; padding: 40px 40px 80px; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-bottom: 32px; padding-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+}
+.page-header .ph-num {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.page-header h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.page-header .sub { font-size: 14px; color: var(--ink-muted); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+}
+.card h3 { font-size: 17px; font-weight: 700; color: var(--blue); margin-bottom: 12px; }
+.card h4 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; }
+.card p { margin-bottom: 12px; color: var(--ink-light); }
+.card p:last-child { margin-bottom: 0; }
+.card ul, .card ol { padding-left: 20px; margin-bottom: 12px; color: var(--ink-light); }
+.card li { margin-bottom: 6px; }
+.card strong { color: var(--ink); font-weight: 600; }
+
+/* ── CALLOUTS ── */
+.callout {
+  border-radius: var(--radius-sm); padding: 14px 18px;
+  margin: 14px 0; display: flex; gap: 10px;
+}
+.callout .icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+.callout p { margin: 0; font-size: 14px; }
+.callout.blue   { background: var(--blue-light);   border-left: 3px solid var(--blue); }
+.callout.yellow { background: var(--yellow-light);  border-left: 3px solid #D4A017; }
+.callout.green  { background: var(--green-light);   border-left: 3px solid var(--green); }
+.callout.orange { background: var(--orange-light);  border-left: 3px solid var(--orange); }
+.callout.purple { background: var(--purple-light);  border-left: 3px solid var(--purple); }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { background: var(--blue); color: white; padding: 10px 14px; text-align: left; font-weight: 600; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--ink-light); }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: #F7F7F5; }
+
+/* ── TWO-COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+@media(max-width:640px){ .two-col { grid-template-columns: 1fr; } }
+.col-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px;
+}
+.col-card h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); font-weight: 700; }
+
+/* ── PIPELINE ── */
+.pipeline { display: flex; align-items: center; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+.pipeline .step {
+  background: var(--blue); color: white;
+  padding: 8px 14px; border-radius: 6px;
+  font-size: 13px; font-weight: 600; text-align: center; line-height: 1.3;
+}
+.pipeline .arrow { color: var(--ink-muted); font-size: 18px; }
+
+/* ── QUESTION CARDS ── */
+.q-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+  display: none; /* pagination — JS shows current one */
+}
+.q-card.current { display: block; }
+#page-interview .cat-label { display: none; } /* category shown in q-cat badge instead */
+
+/* ── PAGINATION NAV ── */
+.q-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin: 16px 0 0; padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.q-nav-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 20px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  color: var(--ink); transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.q-nav-btn:hover:not(:disabled) { background: var(--blue); color: white; border-color: var(--blue); }
+.q-nav-btn:disabled { opacity: 0.28; cursor: default; }
+.q-nav-btn.next-ready { background: var(--green); color: white; border-color: var(--green); animation: pulse-btn 1.5s ease-in-out 2; }
+@keyframes pulse-btn {
+  0%,100% { transform: scale(1); } 50% { transform: scale(1.04); }
+}
+.q-nav-center { text-align: center; flex: 1; }
+.q-nav-pos { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.q-dots { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+.q-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--border); cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  flex-shrink: 0;
+}
+.q-dot:hover { transform: scale(1.3); }
+.q-dot.dot-current { background: var(--blue); transform: scale(1.2); }
+.q-dot.dot-answered { background: var(--green); }
+.q-header { padding: 20px 22px 14px; }
+.q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.q-num { background: var(--blue); color: white; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 12px; }
+.q-cat { font-size: 11px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.q-header h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+.q-why { background: var(--blue-light); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13.5px; color: #1a3a6e; }
+.q-why strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; opacity: 0.65; }
+.q-actions { display: flex; gap: 8px; padding: 0 22px 16px; flex-wrap: wrap; }
+.btn-hints {
+  background: var(--yellow-light); color: var(--orange); border: 1px solid #EDD077;
+  border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-hints:hover { background: var(--yellow); color: var(--ink); }
+.btn-answer {
+  background: var(--green-light); color: var(--green); border: 1px solid #A8D8BE;
+  border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-answer:hover { background: var(--green); color: white; }
+.hints-panel {
+  display: none; margin: 0 22px 14px;
+  background: var(--yellow-light); border-radius: var(--radius-sm); padding: 14px 18px;
+}
+.hints-panel.open { display: block; }
+.hints-panel h4 { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 8px; font-weight: 800; }
+.hints-panel ul { padding-left: 18px; }
+.hints-panel li { font-size: 14px; margin-bottom: 5px; color: var(--ink-light); }
+.answer-panel {
+  display: none; padding: 18px 22px;
+  border-top: 1px solid var(--border); background: var(--green-light);
+}
+.answer-panel.open { display: block; }
+.answer-panel h4 { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 10px; font-weight: 800; }
+.answer-panel p { font-size: 14px; margin-bottom: 10px; color: var(--ink-light); }
+.answer-panel p:last-child { margin-bottom: 0; }
+.answer-panel ul, .answer-panel ol { padding-left: 20px; margin-bottom: 10px; }
+.answer-panel li { font-size: 14px; margin-bottom: 5px; color: var(--ink-light); }
+.answer-panel strong { color: var(--ink); font-weight: 600; }
+
+/* ── CAT DIVIDER ── */
+.cat-label { display: flex; align-items: center; gap: 10px; margin: 32px 0 14px; }
+.cat-label .line { flex: 1; height: 1px; background: var(--border); }
+.cat-label span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); white-space: nowrap; }
+
+/* ── VIDEO EMBED ── */
+.video-block {
+  margin: 20px 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.video-label {
+  background: var(--ink); color: white;
+  padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+}
+.video-label .vl-badge {
+  background: #FF0000; color: white; font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 8px;
+  border-radius: 4px; flex-shrink: 0;
+}
+.video-label .vl-title { font-size: 13px; font-weight: 600; flex: 1; }
+.video-label .vl-meta { font-size: 11px; color: rgba(255,255,255,0.5); white-space: nowrap; }
+.video-timestamp {
+  background: #F7F7F5; border-top: 1px solid var(--border);
+  padding: 9px 16px; font-size: 12.5px; color: var(--ink-muted);
+}
+.video-timestamp strong { color: var(--ink); }
+.video-thumb {
+  position: relative; background: #000; overflow: hidden;
+}
+.video-thumb img { display: block; width: 100%; transition: opacity 0.15s; }
+.video-block:hover .video-thumb img { opacity: 0.85; }
+.video-play-btn {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 64px; height: 64px; background: rgba(0,0,0,0.75); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 24px; padding-left: 4px;
+  transition: background 0.15s;
+}
+.video-block:hover .video-play-btn { background: #FF0000; }
+
+/* ── GLOSSARY TOOLTIPS ── */
+.gterm {
+  border-bottom: 2px dotted var(--blue);
+  color: var(--blue-mid);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.1s;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.gterm:hover { background: var(--blue-light); }
+#gtooltip {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.14);
+  padding: 16px 18px;
+  max-width: 310px;
+  width: 310px;
+}
+#gtooltip.show { display: block; }
+#gtooltip .gt-term { font-weight: 800; color: var(--blue); font-size: 14px; margin-bottom: 6px; }
+#gtooltip .gt-plain { color: var(--ink-light); font-size: 13.5px; margin-bottom: 10px; line-height: 1.5; }
+#gtooltip .gt-example { background: var(--yellow-light); border-radius: 6px; padding: 10px 12px; }
+#gtooltip .gt-ex-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 5px; }
+#gtooltip .gt-ex-text { font-size: 13px; color: var(--ink); line-height: 1.5; }
+
+/* ── PLAIN ENGLISH CALLOUT ── */
+.callout.brain { background: var(--purple-light); border-left: 3px solid var(--purple); }
+
+/* ── INTERVIEW PROGRESS ── */
+.interview-progress {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 24px; margin-bottom: 24px;
+}
+.progress-bar-wrap {
+  background: var(--bg); border-radius: 20px; height: 10px;
+  margin: 10px 0 8px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  border-radius: 20px;
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  width: 0%;
+}
+.q-card.answered { border-color: var(--green); background: #FAFFFE; }
+.q-answered-badge {
+  display: none;
+  background: var(--green); color: white;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 10px; border-radius: 12px;
+  margin-left: auto; flex-shrink: 0;
+}
+.q-card.answered .q-answered-badge { display: inline-block; }
+
+/* ── GLOSSARY GRID ── */
+.glossary-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.g-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+.g-item .term { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+.g-item .def { font-size: 13px; color: var(--ink-light); line-height: 1.5; }
+
+/* ── OVERVIEW CARDS ── */
+.overview-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px; margin-top: 24px;
+}
+.overview-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  cursor: pointer; transition: all 0.15s;
+}
+.overview-card:hover { border-color: var(--blue); box-shadow: 0 4px 16px rgba(30,77,140,0.1); transform: translateY(-2px); }
+.overview-card .oc-num { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.overview-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.overview-card p { font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+
+/* ── MOBILE ── */
+.hamburger {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+  background: var(--blue); color: white; border: none;
+  width: 36px; height: 36px; border-radius: 8px;
+  font-size: 18px; cursor: pointer; align-items: center; justify-content: center;
+}
+@media (max-width: 768px) {
+  .hamburger { display: flex; }
+  .sidebar { transform: translateX(-100%); transition: transform 0.2s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .content { padding: 24px 20px 60px; }
+  .topbar { padding: 0 20px 0 56px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Glossary tooltip -->
+<div id="gtooltip" role="tooltip">
+  <div class="gt-term" id="gt-term"></div>
+  <div class="gt-plain" id="gt-plain"></div>
+  <div class="gt-example">
+    <div class="gt-ex-label">Think of it like this</div>
+    <div class="gt-ex-text" id="gt-example"></div>
+  </div>
+</div>
+
+<!-- Mobile toggle -->
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="title">Fabian's PM Course</span>
+    <span class="subtitle">Personalization · Interview Prep</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item" data-page="overview" onclick="navigate('overview')">
+      <div class="nav-icon" style="background:#4A90C4">⌂</div>
+      Course Home
+    </a>
+
+    <div class="nav-section-label">Start Here</div>
+    <a class="nav-item active" data-page="interview" onclick="navigate('interview')">
+      <div class="nav-icon" style="background:#8B2252">★</div>
+      20 Questions
+    </a>
+
+    <div class="nav-section-label">Go Deeper</div>
+    <a class="nav-item" data-page="jobrole" onclick="navigate('jobrole')">
+      <div class="nav-icon" style="background:#6B3A6B">0</div>
+      Target Role
+    </a>
+    <a class="nav-item" data-page="fundamentals" onclick="navigate('fundamentals')">
+      <div class="nav-icon" style="background:#1E4D8C">1</div>
+      What Is Personalization?
+    </a>
+    <a class="nav-item" data-page="algorithms" onclick="navigate('algorithms')">
+      <div class="nav-icon" style="background:#2560B0">2</div>
+      How Engines Work
+    </a>
+    <a class="nav-item" data-page="walmart" onclick="navigate('walmart')">
+      <div class="nav-icon" style="background:#1A7F4B">3</div>
+      Walmart Context
+    </a>
+    <a class="nav-item" data-page="ads" onclick="navigate('ads')">
+      <div class="nav-icon" style="background:#C85A00">4</div>
+      Ads vs. Recs
+    </a>
+    <a class="nav-item" data-page="metrics" onclick="navigate('metrics')">
+      <div class="nav-icon" style="background:#5C3D8F">5</div>
+      Metrics
+    </a>
+    <a class="nav-item" data-page="strategy" onclick="navigate('strategy')">
+      <div class="nav-icon" style="background:#0D5C63">6</div>
+      PM Strategy
+    </a>
+
+    <div class="nav-section-label">Reference</div>
+    <a class="nav-item" data-page="glossary" onclick="navigate('glossary')">
+      <div class="nav-icon" style="background:#555">★</div>
+      Glossary
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    Built for Fabian<br>Walmart Personalization PM<br>March 2026
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>Personalization PM Course</span>
+      <span class="sep">›</span>
+      <span class="current" id="topbar-title">Overview</span>
+    </div>
+  </div>
+
+  <!-- ══ OVERVIEW ══ -->
+  <div class="page active" id="page-overview">
+    <div class="content">
+      <div style="background: linear-gradient(135deg, var(--blue) 0%, #0D2F5C 100%); border-radius: var(--radius); padding: 36px; margin-bottom: 32px; color: white;">
+        <div style="display:inline-block; background:var(--yellow); color:var(--blue); font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; padding:4px 12px; border-radius:20px; margin-bottom:16px;">Interview Crash Course</div>
+        <h1 style="font-size:clamp(22px,3vw,32px); font-weight:800; margin-bottom:10px; line-height:1.2;">From Supply Chain to Recommendations</h1>
+        <p style="opacity:0.82; font-size:16px; max-width:520px;">A complete primer on recommendation engines, retail personalization, and Walmart-specific context. Use the left nav to jump between any section at any time.</p>
+        <div style="display:flex; gap:32px; margin-top:24px; flex-wrap:wrap;">
+          <div><div style="font-size:24px; font-weight:800; color:var(--yellow)">6</div><div style="font-size:12px; opacity:0.7">Core Modules</div></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--yellow)">20</div><div style="font-size:12px; opacity:0.7">Interview Questions</div></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--yellow)">27</div><div style="font-size:12px; opacity:0.7">Glossary Terms</div></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--yellow)">Your</div><div style="font-size:12px; opacity:0.7">Superpower: Supply Chain</div></div>
+        </div>
+      </div>
+
+      <div class="callout green" style="margin-top:4px">
+        <div class="icon">⭐</div>
+        <p><strong>Fabian's unique angle — use this in every answer:</strong> "I'm the PM who understands that a recommendation is only as good as the delivery promise behind it." Your supply chain background isn't a tangent — it's a genuine moat.</p>
+      </div>
+
+      <div class="callout blue" style="margin-top:12px">
+        <div class="icon">👉</div>
+        <p><strong>Start with Section 0</strong> — it has the full job description and a map of exactly which skills this role is testing. Use the left nav to jump to any section at any time.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 0: TARGET ROLE ══ -->
+  <div class="page" id="page-jobrole">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#8B2252">0</div>
+        <div><h2>Target Role</h2><div class="sub">Know exactly what you're walking into</div></div>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--blue);">
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--blue); margin-bottom:4px;">Walmart Global Tech</div>
+          <h3 style="font-size:20px; font-weight:800; margin-bottom:6px; color:var(--ink);">Principal, Product Manager — Core Recommendations</h3>
+          <div style="font-size:13px; color:var(--ink-muted);">📍 809 11th Ave, Sunnyvale, CA &nbsp;·&nbsp; Personalization &amp; Recommendations Team &nbsp;·&nbsp; $143K–$286K + bonus + stock</div>
+        </div>
+
+        <h4>About the Team</h4>
+        <p>The Personalization and Recommendations team develops the core intelligence that enables millions of customers to discover and engage with products. The team operates at scale — leading the strategy and advancement of recommendation systems that directly impact customer experience and business growth. It drives product roadmaps by integrating customer insights and emerging technologies to enhance recommendations across Walmart's digital surfaces.</p>
+
+        <h4>What You'll Do</h4>
+        <ul>
+          <li>Lead development and execution of complex product strategies for recommendation systems</li>
+          <li>Drive data-informed decisions and customer-centric solutions at scale</li>
+          <li>Own the product roadmap with ambitious growth goals</li>
+          <li>Drive alignment across cross-functional stakeholders (data science, engineering, merchant, ads)</li>
+          <li>Apply modern methodologies to deliver scalable innovations</li>
+          <li>Influence cross-functional teams and mentor associates</li>
+          <li>Ensure seamless integration of emerging technologies into the product</li>
+          <li>Foster continuous improvement, operational excellence, and impactful product delivery</li>
+        </ul>
+
+        <h4>Minimum Qualifications</h4>
+        <ul>
+          <li>Bachelor's degree in CS, Engineering, or related area + 9 years' PM experience, <em>or</em></li>
+          <li>11 years' experience in product management or related area</li>
+        </ul>
+
+        <h4>Preferred Qualifications</h4>
+        <ul>
+          <li>Master's degree in CS, Engineering, or Business Administration + 8 years' PM experience</li>
+          <li>Experience with consumer-facing, large-scale, highly complex B2B/C products</li>
+          <li>Supervisory/people management experience</li>
+        </ul>
+      </div>
+
+      <h2 style="font-size:18px; font-weight:700; margin:28px 0 4px;">What This JD Is Really Testing</h2>
+      <p style="font-size:14px; color:var(--ink-muted); margin-bottom:16px;">Every requirement maps to a specific module in this course. Read the JD signal, not just the words.</p>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th>JD Requirement</th><th>What They Really Mean</th><th>Where to Study</th></tr>
+          <tr><td><strong>Complex product strategy for recommendation systems</strong></td><td>Can you set roadmap direction for an ML system, not just a feature?</td><td>Module 2 (Algorithms), Module 6 (PM Strategy)</td></tr>
+          <tr><td><strong>Data-informed decisions</strong></td><td>Do you know which metrics to use, when, and what can go wrong?</td><td>Module 5 (Metrics), Q5–Q8</td></tr>
+          <tr><td><strong>Drive alignment across stakeholders</strong></td><td>Can you navigate the ads vs. recs tension? Merchants vs. algorithms?</td><td>Module 4 (Ads vs. Recs), Q9, Q11</td></tr>
+          <tr><td><strong>Customer-centric solutions</strong></td><td>Do you start from user problems, not model outputs?</td><td>Module 1 (Fundamentals), Q12</td></tr>
+          <tr><td><strong>Scalable innovations / emerging tech</strong></td><td>Embeddings, real-time serving, two-stage pipelines — the modern rec vocab</td><td>Module 2 (Algorithms)</td></tr>
+          <tr><td><strong>Consumer-facing large-scale product</strong></td><td>Walmart-specific scale, omnichannel complexity, inventory constraints</td><td>Module 3 (Walmart Context), Q13, Q14</td></tr>
+          <tr><td><strong>Ambitious growth goals</strong></td><td>LTV thinking, long-term business impact beyond CTR</td><td>Module 5 (Metrics), Q8</td></tr>
+          <tr><td><strong>Mentor / influence cross-functional teams</strong></td><td>Can you lead without authority — especially with data scientists?</td><td>Module 6 (PM Strategy)</td></tr>
+        </table>
+      </div>
+
+      <div class="callout yellow" style="margin-top:16px">
+        <div class="icon">🎯</div>
+        <p><strong>The one sentence they want to hear in every answer:</strong> "I build systems that connect customer signals to delivery reality — and I know how to measure whether they're working." That sentence is your entire candidacy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 1 ══ -->
+  <div class="page" id="page-fundamentals">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#1E4D8C">1</div>
+        <div><h2>What Is Personalization?</h2><div class="sub">Definition, scope, and why it matters</div></div>
+      </div>
+
+      <div class="card">
+        <h3>The One-Sentence Definition</h3>
+        <p><strong>Personalization</strong> is dynamically tailoring a digital experience to an individual user based on what you know about them — their behavior, preferences, context, and intent.</p>
+        <p>In e-commerce this shows up everywhere: the homepage you see vs. what your neighbor sees, the "Frequently Bought Together" shelf, search results ranked differently for a returning customer, post-purchase carousels.</p>
+      </div>
+
+      <div class="card">
+        <h3>Personalization vs. Segmentation</h3>
+        <div class="two-col">
+          <div class="col-card">
+            <h4>Segmentation</h4>
+            <p>Group users into buckets and treat everyone in the bucket the same. <em>"Users aged 25–34 who bought baby products get the 'new parent' homepage."</em></p>
+            <p>One-to-many. You're personalizing the segment, not the person.</p>
+          </div>
+          <div class="col-card">
+            <h4>True Personalization</h4>
+            <p>Treat each user as an individual. <em>"This specific user, based on their exact history and current session context, gets THIS ranking of THIS product set."</em></p>
+            <p>One-to-one. Enabled by ML at scale.</p>
+          </div>
+        </div>
+        <p>Most companies do both — segments handle edge cases and new users, true personalization handles everyone else.</p>
+      </div>
+
+      <div class="card">
+        <h3>Why It Matters</h3>
+        <h4>Business Value</h4>
+        <ul>
+          <li><strong>Revenue lift:</strong> Amazon attributes ~35% of its revenue to its recommendation engine (widely cited industry estimate, McKinsey 2012)</li>
+          <li><strong>Conversion rate:</strong> Right product + right user + right moment = dramatically higher purchase probability</li>
+          <li><strong>Average order value:</strong> Cross-sell and upsell recommendations increase basket size</li>
+          <li><strong>Inventory efficiency:</strong> Recommendations can surface high-margin or overstocked items strategically</li>
+        </ul>
+        <h4>User Value</h4>
+        <ul>
+          <li>Discovery — finding products they wouldn't have searched for</li>
+          <li>Reduced decision fatigue — the catalog filtered down to what's relevant</li>
+          <li>That "how did they know I'd want this?" feeling that builds loyalty</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Historical Evolution</h3>
+        <div class="pipeline">
+          <div class="step">Rule-Based<br><small>pre-2005</small></div>
+          <div class="arrow">→</div>
+          <div class="step">Collaborative<br>Filtering</div>
+          <div class="arrow">→</div>
+          <div class="step">Deep Learning<br>at Scale</div>
+          <div class="arrow">→</div>
+          <div class="step">Real-Time<br>Contextual</div>
+        </div>
+        <ul>
+          <li><strong>Rule-based:</strong> Hand-crafted logic. Predictable, static, doesn't adapt to individuals.</li>
+          <li><strong>Collaborative filtering era:</strong> Netflix Prize (2006–09) showed systems could learn from aggregate user behavior rather than explicit rules.</li>
+          <li><strong>Deep learning at scale (2015–present):</strong> Embedding-based models, two-stage pipelines, richer feature sets.</li>
+          <li><strong>Real-time / contextual (now):</strong> Incorporating what the user is doing right now — streaming infrastructure, live session intent, online learning.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 2 ══ -->
+  <div class="page" id="page-algorithms">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#2560B0">2</div>
+        <div><h2>How Recommendation Engines Work</h2><div class="sub">Algorithms, architecture, and key concepts at PM level</div></div>
+      </div>
+
+      <div class="card">
+        <h3>The 3 Core Approaches</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Approach</th><th>Core Logic</th><th>Strengths</th><th>Weaknesses</th></tr>
+            <tr><td><strong>Collaborative Filtering</strong></td><td>"Users like you also bought X"</td><td>Captures non-obvious patterns; no content knowledge needed</td><td>Cold start for new users/items; popularity bias</td></tr>
+            <tr><td><strong>Content-Based Filtering</strong></td><td>"Items similar to ones you've engaged with"</td><td>Works on new items immediately; explainable</td><td>Over-specializes; poor for discovery</td></tr>
+            <tr><td><strong>Hybrid Models</strong></td><td>Combines both</td><td>Best of both; the standard in production</td><td>More complex to build and tune</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Collaborative Filtering — How It Actually Works</h3>
+        <p>You build a <strong>user-item interaction matrix</strong> — rows are users, columns are items, values are interaction signals (purchased, viewed, rated). This matrix is enormous and extremely sparse.</p>
+        <p>Matrix factorization techniques (SVD, ALS) decompose this into latent vectors that capture hidden patterns — a vector for every user and every item, where similar things cluster together.</p>
+        <div class="callout blue">
+          <div class="icon">💡</div>
+          <p><strong>The magic:</strong> CF can discover "people who buy cast iron skillets also tend to buy this specific apron brand" — a relationship no human merchandiser would have designed. The signal emerges purely from behavioral patterns.</p>
+        </div>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>Plain English:</strong> Imagine 50,000 customers who all bought a cast iron skillet. 300 of them also bought a specific silicone mitt within 2 weeks. Nobody told the system that cast iron and silicone mitts go together — it learned it purely from behavior. That's collaborative filtering. The system doesn't need to know anything about the products. It just needs to know what people do after buying them.</p>
+        </div>
+      </div>
+
+      <a class="video-block" href="https://www.youtube.com/watch?v=ZspR5PZemcs" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;">
+        <div class="video-label">
+          <span class="vl-badge">▶ Watch</span>
+          <span class="vl-title">How Does Netflix Recommend Movies? Matrix Factorization</span>
+          <span class="vl-meta">Serrano.Academy · 33 min</span>
+        </div>
+        <div class="video-thumb">
+          <img src="https://img.youtube.com/vi/ZspR5PZemcs/hqdefault.jpg" alt="How Does Netflix Recommend Movies?" style="width:100%;display:block;">
+          <div class="video-play-btn">▶</div>
+        </div>
+        <div class="video-timestamp"><strong>Most relevant:</strong> 3:00–16:00 — the user-item matrix and matrix factorization intuition. Skip the rest.</div>
+      </a>
+
+      <div class="card">
+        <h3>The Cold Start Problem</h3>
+        <div class="two-col">
+          <div class="col-card">
+            <h4>New User Cold Start</h4>
+            <ul>
+              <li>Show popularity-based defaults (trending, bestsellers)</li>
+              <li>2–3 onboarding questions for explicit preferences</li>
+              <li>Contextual signals: device, location, referral source</li>
+              <li><strong>Walmart edge:</strong> in-store purchase history via linked account</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <h4>New Item Cold Start</h4>
+            <ul>
+              <li>Use content-based features immediately (category, brand, price)</li>
+              <li>Transfer signal from similar items in same brand/category</li>
+              <li>Soft-launch in exploration slots to gather data fast</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Exploration vs. Exploitation</h3>
+        <p><strong>Exploitation:</strong> Show items you're confident the user will like. <strong>Exploration:</strong> Occasionally surface uncertain items — to learn, keep things fresh, surface new inventory.</p>
+        <div class="callout orange">
+          <div class="icon">⚠️</div>
+          <p><strong>If you only exploit:</strong> Users see the same things repeatedly. The model stops learning. You miss new interests. Recommendations slowly decay in relevance.</p>
+        </div>
+        <ul>
+          <li><strong>Epsilon-greedy:</strong> 10% random exploration, 90% exploitation. Simple, works.</li>
+          <li><strong>UCB:</strong> Prefer items with high uncertainty or high predicted value.</li>
+          <li><strong>Thompson Sampling:</strong> Maintain a probability distribution; items with high uncertainty get more exploration naturally. Often outperforms epsilon-greedy.</li>
+        </ul>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>Safety stock analogy:</strong> Pure exploitation = only reorder exactly what sold last week. Safe in the short term, but you'll miss demand shifts and never discover new products that customers would love. Exploration = a small % of your order budget goes to new SKUs you haven't proven yet. Epsilon-greedy is literally this: 90% reorder proven sellers, 10% experiment. The system learns from both, so it doesn't get stuck.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Embeddings — In Plain English</h3>
+        <p>An <strong>embedding</strong> represents a user or item as a list of numbers (a vector) such that similar things end up close together in that vector space.</p>
+        <p>Imagine a map where every product is a dot. Products frequently co-purchased end up near each other. Running shoes and running socks are nearby. Running shoes and Dutch ovens are far apart. You can find similar items by measuring distance between their vectors — no need to pre-compute every pair.</p>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>Supply chain angle:</strong> Your category hierarchy (Sporting Goods → Running → Footwear) is a hand-built similarity map — someone decided what goes near what. Embeddings are a similarity map that <em>learns itself</em> from actual purchase behavior. Running shoes and protein powder might end up "near" each other in embedding space even though they're in different departments — because the same customers buy both. No category manager would have drawn that connection. The model finds it automatically.</p>
+        </div>
+      </div>
+
+      <a class="video-block" href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;">
+        <div class="video-label">
+          <span class="vl-badge">▶ Watch</span>
+          <span class="vl-title">But what is a GPT? / Embeddings &amp; Vector Space — Visual Explainer</span>
+          <span class="vl-meta">3Blue1Brown · 27 min total</span>
+        </div>
+        <div class="video-thumb">
+          <img src="https://img.youtube.com/vi/wjZofJX0v4M/hqdefault.jpg" alt="Embeddings and Vector Space — 3Blue1Brown" style="width:100%;display:block;">
+          <div class="video-play-btn">▶</div>
+        </div>
+        <div class="video-timestamp"><strong>Most relevant:</strong> 0:00–7:00 — the first 7 minutes visualize what embeddings are and what "closeness" in vector space means. Skip the rest for interview purposes.</div>
+      </a>
+
+      <div class="card">
+        <h3>The Two-Stage Pipeline</h3>
+        <div class="pipeline">
+          <div class="step">All Items<br><small>10M+</small></div>
+          <div class="arrow">→</div>
+          <div class="step">Candidate<br>Generation<br><small>~500</small></div>
+          <div class="arrow">→</div>
+          <div class="step">Ranking<br>Model</div>
+          <div class="arrow">→</div>
+          <div class="step">Re-rank<br>+ Rules</div>
+          <div class="arrow">→</div>
+          <div class="step">User<br>Sees</div>
+        </div>
+        <ul>
+          <li><strong>Stage 1 (Retrieval):</strong> Fast, approximate methods narrow the catalog to ~500 candidates. Prioritizes recall.</li>
+          <li><strong>Stage 2 (Ranking):</strong> Heavier model scores each candidate with rich features. Affordable because you're scoring 500, not 5M items.</li>
+          <li><strong>Stage 3 (Re-ranking):</strong> Business rules — filter out-of-stock, apply diversity, inject promoted items, apply margin weights.</li>
+        </ul>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>This is your supply chain funnel:</strong> You start with everything in the DC (10M+ items). A fast filter generates a pick list of ~500 candidates. Then a detailed scoring model runs quality checks on those 500. Finally, business rules apply — promotions, out-of-stock filters, margin weights — before the result reaches the customer. The reason you do it in stages: scoring every item in the catalog with a heavy model for every user, on every page load, in milliseconds, is physically impossible. You get the catalog small fast, then be precise with the shortlist.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Relevance vs. Engagement vs. Conversion</h3>
+        <div class="callout yellow">
+          <div class="icon">🎯</div>
+          <p><strong>Key PM judgment call:</strong> Ask your ML team: "What exactly is our model optimizing for, and is that aligned with what we actually want to maximize?"</p>
+        </div>
+        <ul>
+          <li><strong>Relevance:</strong> Does this item match the user's interest? Measured offline.</li>
+          <li><strong>Engagement:</strong> Will the user click? Noisy proxy — users click surprising or misleading items too.</li>
+          <li><strong>Conversion:</strong> Will the user actually buy? The real business outcome. Sparser signal, harder to train on.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 3 ══ -->
+  <div class="page" id="page-walmart">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#1A7F4B">3</div>
+        <div><h2>Walmart's Personalization Challenge</h2><div class="sub">What makes Walmart different — and why your background matters</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Why Walmart Is Not Netflix</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Company</th><th>Catalog Size</th><th>Out of Stock?</th><th>Geography?</th><th>Price Sensitivity</th></tr>
+            <tr><td>Netflix</td><td>~6,000–8,000 titles (US)</td><td>Never</td><td>Minimal</td><td>Low</td></tr>
+            <tr><td>Amazon</td><td>350M+ SKUs</td><td>Rare</td><td>Moderate</td><td>Moderate</td></tr>
+            <tr><td><strong>Walmart</strong></td><td><strong>420M+ items</strong></td><td><strong>Constant reality</strong></td><td><strong>High</strong></td><td><strong>Very high</strong></td></tr>
+          </table>
+        </div>
+        <p>Walmart also serves ~270M customers per week globally across a radically diverse base — rural households where Walmart is the only grocery option, urban online pickup shoppers, and small businesses buying in bulk.</p>
+      </div>
+
+      <div class="card">
+        <h3>Your Supply Chain Background = Immediate Advantage</h3>
+        <div class="callout green">
+          <div class="icon">⭐</div>
+          <p><strong>The strongest framing of your candidacy:</strong> "I'm the PM who understands that a recommendation is only as good as the delivery promise behind it." In every answer, look for the opportunity to connect your supply chain background.</p>
+        </div>
+        <h4>How Supply Chain Data Feeds Personalization</h4>
+        <ul>
+          <li><strong>Real-time inventory filtering:</strong> Never surface an out-of-stock item. Most systems use stale feeds. You know why — and how to fix it.</li>
+          <li><strong>Inventory-adjusted ranking:</strong> Between two equally relevant items, rank the one with deeper inventory higher.</li>
+          <li><strong>Overstock as a discovery signal:</strong> Excess inventory is a cost. Boost overstocked categories in exploration slots for users who are in-market.</li>
+          <li><strong>Replenishment-aware timing:</strong> For consumables, combine purchase history with DC stock levels to time recommendations when the user is running low.</li>
+          <li><strong>Last-mile routing:</strong> Same-day availability in the user's zip is a conversion multiplier. Rank accordingly.</li>
+          <li><strong>Regional demand patterns:</strong> Your demand forecasting work generates rich regional preference data — a personalization signal before any individual user has sent it.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Walmart's Omnichannel Advantage</h3>
+        <p>~4,600 US stores are Walmart's single biggest personalization advantage over Amazon — and largely underutilized.</p>
+        <ul>
+          <li><strong>Grocery purchase history:</strong> Weekly, habitual, high-signal. The identity link is the Walmart account or payment method.</li>
+          <li><strong>Pharmacy data:</strong> Prescription refill patterns are among the most predictable behaviors imaginable.</li>
+          <li><strong>Foot traffic patterns:</strong> If someone shops every Sunday morning, a Saturday evening push is relevant. Tuesday noon is not.</li>
+          <li><strong>Department signals:</strong> A consistent in-store Sporting Goods shopper is a high-value target for online sporting goods recs — even with no online history.</li>
+        </ul>
+        <div class="callout blue">
+          <div class="icon">🔗</div>
+          <p><strong>The stitching challenge:</strong> Online and offline data live in different systems. Identity resolution — connecting in-store purchases to online profiles — is the foundational investment before building personalization on top.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Walmart's Key Initiatives to Know</h3>
+        <ul>
+          <li><strong>Walmart+:</strong> Authenticated membership = gold-tier personalization target. Known purchase history, address, payment method.</li>
+          <li><strong>Search personalization:</strong> Two customers searching "coffee" should see different results based on their history.</li>
+          <li><strong>Walmart Connect:</strong> Retail media network (~$3.4B global ad revenue in FY2023, growing fast). Brands pay for placements across digital surfaces. Creates constant tension with organic personalization.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 4 ══ -->
+  <div class="page" id="page-ads">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#C85A00">4</div>
+        <div><h2>The Ads vs. Recommendations Real Estate War</h2><div class="sub">The core organizational tension you'll live inside every day</div></div>
+      </div>
+
+      <div class="card">
+        <h3>The Structural Power Imbalance</h3>
+        <div class="two-col">
+          <div class="col-card">
+            <h4>Ads Team's Pitch</h4>
+            <p>"Our sponsored placements generated <strong>$X million in direct revenue</strong> last quarter." Clean number. Hard P&amp;L contribution. Easy to defend.</p>
+          </div>
+          <div class="col-card">
+            <h4>Recommendations Team's Pitch</h4>
+            <p>"Our carousels contributed to <strong>Y% lift in basket size</strong>, which we attribute through a holdback experiment." Statistical argument. Requires trust.</p>
+          </div>
+        </div>
+        <p>When real estate decisions get made at the VP level, the ads team often wins by default — unless the personalization team can speak the language of incremental revenue.</p>
+      </div>
+
+      <div class="card">
+        <h3>Sponsored vs. Organic: How They Differ</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Dimension</th><th>Sponsored Products</th><th>Organic Recommendations</th></tr>
+            <tr><td><strong>Revenue model</strong></td><td>Direct: CPC or CPM paid by brand</td><td>Indirect: drives conversion, basket size, LTV</td></tr>
+            <tr><td><strong>Attribution</strong></td><td>Clean: click → purchase is direct</td><td>Messy: hard to isolate causal lift</td></tr>
+            <tr><td><strong>Who controls it</strong></td><td>Walmart Connect (monetization org)</td><td>Personalization team (product org)</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>How to Argue for Recommendation Real Estate</h3>
+        <div class="callout purple">
+          <div class="icon">🎯</div>
+          <p><strong>The frame that works:</strong> "Both teams want users who trust Walmart's recommendations enough to click them. If ads degrade recommendation quality to the point where users stop engaging, the ads business suffers too."</p>
+        </div>
+        <ul>
+          <li><strong>Incrementality argument:</strong> Customers who engage with organic recs have higher 90-day retention. Ads fill the slot but don't move that needle.</li>
+          <li><strong>LTV argument:</strong> A rec that introduces a customer to a new category they repurchase monthly is worth more than any single ad impression.</li>
+          <li><strong>Differentiate by intent:</strong> High-intent surfaces (cart, checkout, post-purchase) dominated by organic. Upper-funnel (homepage, category browse) can tolerate higher ad density.</li>
+          <li><strong>Yield optimization:</strong> Maximize total revenue per page impression across both — stop treating them as separate P&amp;Ls.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Post-Purchase: Your Highest-Value Surface</h3>
+        <p>Immediately after a completed purchase: the user has confirmed they trust Walmart, revealed what they needed, and hasn't yet left the session.</p>
+        <h4>The Four Post-Purchase Archetypes</h4>
+        <ul>
+          <li><strong>Complementary items (cross-sell):</strong> "You bought a Keurig — here are K-Cups, a descaler, a travel mug." Highest immediate AOV impact.</li>
+          <li><strong>Replenishment reminders:</strong> "You bought detergent 28 days ago." Huge for grocery — builds habituation and owns the replenishment loop.</li>
+          <li><strong>Category expansion:</strong> "You've bought in Baby Care — here's what's trending in Toddler." Life stage-aware, grows wallet share.</li>
+          <li><strong>Bundle recommendations:</strong> Items commonly purchased together but where the relationship isn't obvious.</li>
+        </ul>
+        <p><strong>Channel strategy:</strong> Confirmation page = complementary items. Email at 7 days = replenishment + review request. Push at 21 days = category expansion.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 5 ══ -->
+  <div class="page" id="page-metrics">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#5C3D8F">5</div>
+        <div><h2>Metrics &amp; Measurement</h2><div class="sub">What to optimize, what to watch, and what to avoid</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Offline Metrics</h3>
+        <p>Evaluated on held-out historical data before deploying to real users. Tell you if the model's rankings are good in theory. Necessary but not sufficient — always A/B test.</p>
+        <ul>
+          <li><strong>Precision@K:</strong> Of the top K recommendations, what fraction did the user actually interact with?</li>
+          <li><strong>Recall@K:</strong> Of all items the user bought, what fraction appear in your top K?</li>
+          <li><strong>NDCG:</strong> Accounts for position — a relevant item at rank 1 is worth much more than at rank 9. Most commonly used offline metric.</li>
+          <li><strong>MRR:</strong> Average of 1/rank of the first relevant item. MRR of 0.5 = first relevant item appears at position 2 on average.</li>
+        </ul>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>NDCG in plain English:</strong> Imagine you asked a logistics planner to rank 10 delivery routes from best to worst. If they put the fastest route first — great, high NDCG. If they buried it at #8 behind 7 mediocre options, low NDCG — even though the right answer is technically in the list. NDCG penalizes models that get the right answer but rank it too low. Position #1 is worth far more than position #9, because users rarely scroll.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Online Metrics (Live Experiments)</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Metric</th><th>What It Measures</th><th>Watch Out For</th></tr>
+            <tr><td><strong>CTR</strong></td><td>Clicks ÷ impressions</td><td>Dangerous to optimize alone</td></tr>
+            <tr><td><strong>Add-to-Cart Rate</strong></td><td>Actionable purchase intent</td><td>Leading indicator, not final conversion</td></tr>
+            <tr><td><strong>Conversion Rate</strong></td><td>Purchases ÷ clicks</td><td>Sparser signal, slower to measure</td></tr>
+            <tr><td><strong>GMV</strong></td><td>Dollar value of attributed transactions</td><td>Attribution methodology matters a lot</td></tr>
+            <tr><td><strong>Revenue per Visit</strong></td><td>Total revenue ÷ sessions</td><td>Good north-star for overall value</td></tr>
+            <tr><td><strong>Repeat Purchase Rate</strong></td><td>Do rec-engaging users return more?</td><td>Requires 90+ day observation windows</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Why CTR Alone Is Dangerous</h3>
+        <div class="callout orange">
+          <div class="icon">⚠️</div>
+          <p><strong>One of the most important PM judgment calls in this space.</strong> CTR is easy to measure and easy to move — which makes it seductive and dangerous.</p>
+        </div>
+        <ul>
+          <li><strong>Filter bubbles:</strong> Always recommending similar items narrows the user's experience over time.</li>
+          <li><strong>Revenue cannibalization:</strong> High-CTR items are often already on the user's radar — you're taking attribution credit for organic purchases, not driving incremental revenue.</li>
+          <li><strong>Margin impact:</strong> Highest-CTR items are often deeply discounted. Chasing CTR shifts GMV toward low-margin products.</li>
+          <li><strong>The right approach:</strong> Optimize for a composite objective — blend of engagement, conversion, margin contribution, and a diversity/serendipity component.</li>
+        </ul>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>Supply chain equivalent:</strong> Measuring warehouse success by "number of pick requests processed per day." High throughput looks great in a dashboard. But if you're picking the wrong SKUs — items that get returned, or that were already on the customer's shopping list — you've wasted the effort. CTR is activity, not outcome. The question to always ask: "Would this purchase have happened anyway without the recommendation?" That's incrementality — and CTR alone cannot answer it.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Measuring Long-Term LTV Impact</h3>
+        <div class="callout brain">
+          <div class="icon">🧠</div>
+          <p><strong>LTV in plain English:</strong> Think of it as the total contract value of a customer relationship. A one-time buyer who spends $40 has an LTV of $40. A customer who discovers grocery through a recommendation and buys weekly for 3 years has an LTV of $15,000+. The whole argument for investing in recommendation quality — instead of just filling the slot with a sponsored ad — is that organic recs build long-term relationships. But LTV takes 6–12 months to measure, which is why you need faster proxies.</p>
+        </div>
+        <ul>
+          <li><strong>Long-running holdout group:</strong> 2–5% of users see no personalization. Over 6–12 months, compare LTV metrics. The gold standard.</li>
+          <li><strong>Break LTV into components:</strong> LTV = AOV × Purchase Frequency × Customer Lifetime. Measure each separately — they move at different speeds.</li>
+          <li><strong>Category adoption as a fast proxy:</strong> Getting a user to purchase from a new category is a strong 30–90 day predictor of LTV growth — fast enough to be actionable.</li>
+          <li><strong>Cohort analysis:</strong> Compare 12-month behavior of high-rec-engagement users vs. those who didn't engage. Control for prior purchase history to isolate the effect.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 6 ══ -->
+  <div class="page" id="page-strategy">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#0D5C63">6</div>
+        <div><h2>PM Strategy &amp; Toolkit</h2><div class="sub">How this role differs, who you work with, and how to think about the roadmap</div></div>
+      </div>
+
+      <div class="card">
+        <h3>How This Role Differs from a Traditional Feature PM</h3>
+        <ul>
+          <li><strong>You can't fully preview your product.</strong> The carousel you ship will show different content to every user. You're building a system, not a feature.</li>
+          <li><strong>Your "bugs" are often statistical.</strong> "The model is showing winter coats to users in Florida in July" is not a code bug — it's a training data or feature engineering problem.</li>
+          <li><strong>Iteration speed is different.</strong> A UI change can A/B test in days. A retrained model may take weeks due to novelty effects and statistical significance requirements.</li>
+          <li><strong>Your closest partner is data science.</strong> Most product decisions are actually modeling decisions.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>The Stakeholder Landscape</h3>
+        <ul>
+          <li><strong>Data Science:</strong> Most critical technical partnership. Translate business requirements into feature engineering specs — not "change the model to do X."</li>
+          <li><strong>Engineering:</strong> Owns serving infrastructure. Latency is major — models need to return results in milliseconds.</li>
+          <li><strong>Ads / Walmart Connect:</strong> Constant real estate negotiation. Align on a yield optimization framework early.</li>
+          <li><strong>Category Merchants:</strong> Strong opinions about which products to promote. Merchant priorities and algorithmic quality don't always align.</li>
+          <li><strong>Legal / Privacy:</strong> Any new behavioral signal needs legal sign-off. CCPA, data retention, sensitive category handling.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Roadmap Thinking: Three Time Horizons</h3>
+        <div class="two-col">
+          <div class="col-card">
+            <h4>Quick Wins (0–3 months)</h4>
+            <p>Business rule improvements or signal additions without model retraining. "Filter items the user already owns." "Add purchase history as a feature to an existing model."</p>
+          </div>
+          <div class="col-card">
+            <h4>Model Improvements (3–9 months)</h4>
+            <p>Retraining on new features, changing architecture, improving cold start. Requires significant DS investment and careful evaluation design.</p>
+          </div>
+        </div>
+        <div class="col-card" style="margin-top:12px">
+          <h4>Infrastructure Investments (6–18 months)</h4>
+          <p>Real-time feature pipelines, model serving latency, experimentation platform upgrades, identity resolution. Bets on future capability — hard to tie to immediate metrics, but unlock the next level of personalization quality.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Working With Data Scientists — The Right Way</h3>
+        <p>Not "change the model to do X." Not hands-off abdication. The right role: <strong>translator and problem owner.</strong></p>
+        <ul>
+          <li><strong>Define problems in business terms first:</strong> "We're losing customers in grocery 60 days after first purchase" — not "change the embedding weights."</li>
+          <li><strong>Bring the offline/online gap to their attention:</strong> Share A/B test results so they can calibrate their offline evaluation criteria.</li>
+          <li><strong>Smart questions in model reviews:</strong> "What signals is the model using? Where does it fail? What's the confidence distribution?"</li>
+          <li><strong>Protect their time:</strong> Own the A/B test infrastructure, experimentation calendar, and guardrail metric definitions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODULE 7: INTERVIEW ══ -->
+  <div class="page" id="page-interview">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#8B2252">7</div>
+        <div><h2>Interview Prep — 20 Questions</h2><div class="sub">Read hints and think before revealing the answer</div></div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <button onclick="toggleVideo(this)" style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);width:100%;text-align:left;">
+          <span style="background:#FF0000;color:white;font-size:10px;font-weight:800;padding:2px 7px;border-radius:3px;flex-shrink:0;">▶ VIDEO</span>
+          <span style="flex:1;">PM Metrics Mock Interview — optional warm-up before the questions</span>
+          <span style="color:var(--ink-muted);font-size:12px;" class="video-toggle-label">Show ↓</span>
+        </button>
+        <div class="video-collapsible" style="display:none;margin-top:4px;">
+          <a class="video-block" href="https://www.youtube.com/watch?v=NWl-kZwEFJs" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;">
+            <div class="video-label">
+              <span class="vl-badge">▶ Watch</span>
+              <span class="vl-title">PM Metrics Mock Interview — Google PM walks through a success metrics question live</span>
+              <span class="vl-meta">IGotAnOffer · ~25 min</span>
+            </div>
+            <div class="video-thumb">
+              <img src="https://img.youtube.com/vi/NWl-kZwEFJs/hqdefault.jpg" alt="PM Metrics Mock Interview" style="width:100%;display:block;">
+              <div class="video-play-btn">▶</div>
+            </div>
+            <div class="video-timestamp"><strong>Most relevant:</strong> Hear how a real Google PM paces, structures, and handles follow-ups in a metrics question. Different from reading a framework.</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Progress tracker -->
+      <div class="interview-progress">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <div style="font-weight:700; font-size:16px; margin-bottom:2px;">Interview Practice Progress</div>
+            <div style="font-size:13px; color:var(--ink-muted);" id="progress-label">0 of 20 questions answered</div>
+          </div>
+          <div style="font-size:36px; line-height:1;" id="progress-emoji">🎯</div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+        <div style="font-size:13px; color:var(--ink-muted);" id="progress-msg">Read the question, think first, then click Reveal Answer. Each answer you reveal is counted as practiced.</div>
+      </div>
+
+      <div class="callout blue" style="margin-bottom:24px">
+        <div class="icon">📌</div>
+        <p><strong>How to use this:</strong> Read the question and "Why They're Asking." Think through your answer. Click <strong>Show Hints</strong> for guided prompts. Only click <strong>Reveal Answer</strong> after you've genuinely attempted it. Active recall &gt; passive reading.</p>
+      </div>
+
+      <div class="cat-label"><div class="line"></div><span>Category 1 — Personalization Fundamentals</span><div class="line"></div></div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q1</span><span class="q-cat">Fundamentals</span></div>
+          <h3>What is a recommendation engine and how does it work?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Baseline fluency check. Not expecting you to code it — but you need to hold an intelligent conversation with engineers and data scientists.</div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h1')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a1')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h1"><h4>Think Through These First</h4><ul>
+          <li>What data does a recommendation system consume to make a prediction?</li>
+          <li>There are several distinct approaches — how do you match a user to a product they haven't seen?</li>
+          <li>Not all user actions carry equal weight. What signals are strongest?</li>
+          <li>Consider the pipeline: raw data → model → ranking → display. What could break or be optimized at each step?</li>
+          <li>How is a recommendation engine different from a search engine?</li>
+        </ul></div>
+        <div class="answer-panel" id="a1"><h4>Strong Answer</h4>
+          <p>A recommendation engine predicts which items a user is most likely to want and surfaces them at the right moment. It works in three stages.</p>
+          <p><strong>Data ingestion:</strong> Collects signals — browsing history, purchase history, search queries, dwell time, add-to-cart events. A purchase is far stronger a signal than a page view.</p>
+          <p><strong>Modeling:</strong> Applies algorithms — collaborative filtering, content-based filtering, or hybrid models. Modern systems use deep learning to embed users and items in a shared vector space where "distance" predicts relevance.</p>
+          <p><strong>Ranking and serving:</strong> Candidates get re-ranked accounting for business rules — inventory, margin, sponsored placement. Top items are served in real time or pre-computed for speed.</p>
+          <p>At Walmart scale (~270M weekly customers), infrastructure choices (caching, latency budgets, batch vs. real-time) are as important as the model itself.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/ecommerce800/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> When you search "coffee" on Walmart.com, you and your neighbor see different results — ranked differently based on each person's history. Someone who buys premium beans gets the Nespresso machine surfaced first. Someone who buys instant gets the Folgers value pack. Same query. Entirely different rec logic running beneath it.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q2</span><span class="q-cat">Fundamentals</span></div>
+          <h3>How would you explain the cold start problem, and how would you solve it?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Cold start is a classic challenge — how you solve it reveals whether you think in terms of UX, business trade-offs, and data strategy simultaneously.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('fundamentals');return false;" href="#">Module 1 — What Is Personalization?</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h2')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a2')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h2"><h4>Think Through These First</h4><ul>
+          <li>Cold start has two sides — new user cold start vs. new item cold start. What's different about each?</li>
+          <li>What data do you actually have about a brand-new user, even before they interact?</li>
+          <li>For new items, what attributes do you know at the moment a product is listed?</li>
+          <li>What can Walmart leverage that a pure-play e-commerce player cannot?</li>
+        </ul></div>
+        <div class="answer-panel" id="a2"><h4>Strong Answer</h4>
+          <p>Cold start has two dimensions requiring different solutions.</p>
+          <p><strong>New user cold start:</strong> You have no history — but you're not blind. Available immediately: device type, location, time of day, referral source, 2–3 onboarding questions. Population-level priors. And at Walmart specifically: in-store purchase history via a linked account. A user who's shopped in-store has grocery, pharmacy, and pickup pattern data before they've clicked anything online.</p>
+          <p><strong>New item cold start:</strong> Lean on content-based signals immediately — category, brand, price, description. Use a "fast-follower" strategy: deploy in exploration slots to collect signal quickly. Transfer signal from similar items in the same brand or category.</p>
+          <p>The meta-goal: design your system so cold start windows are as short as possible, and your fallback recommendations are still useful — not embarrassingly wrong.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/newstart400/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> When Spotify launches in a new market, a brand-new user sees a 3-question onboarding screen: pick 3 genres you like. That's enough to bootstrap a starting taste profile. At Walmart, it's even easier — if you've ever shopped in-store with a linked account, you arrive online with 3 months of grocery, pharmacy, and pickup history. Walmart knows you're a weekly shopper before you've clicked a single product.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q3</span><span class="q-cat">Fundamentals</span></div>
+          <h3>What's the difference between collaborative filtering and content-based filtering, and when would you use each?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Vocabulary and judgment question. Tests whether you can hold an informed conversation with ML engineers about modeling approaches and trade-offs.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('fundamentals');return false;" href="#">Module 1 — What Is Personalization?</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h3')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a3')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h3"><h4>Think Through These First</h4><ul>
+          <li>In CF, where does the signal come from? In CBF, where?</li>
+          <li>Which handles cold start better for new users? For new items?</li>
+          <li>What's the risk of only using CF? (Think: popularity bias, filter bubble)</li>
+          <li>What's the risk of only using CBF? (Think: discovery, serendipity)</li>
+          <li>Why are most real production systems hybrids?</li>
+        </ul></div>
+        <div class="answer-panel" id="a3"><h4>Strong Answer</h4>
+          <p><strong>Collaborative filtering (CF)</strong> recommends based on behavior of similar users. "Users who bought what you bought also bought X." Captures emergent, non-obvious taste. Weaknesses: cold start for new users and items; amplifies popularity bias.</p>
+          <p><strong>Content-based filtering (CBF)</strong> recommends items similar to ones you've engaged with, based on attributes — category, brand, price, description. Handles new item cold start well. Weakness: traps users in a narrow band of what they already know.</p>
+          <p>In practice, <strong>hybrid models</strong> are always the right production answer. CF for users with sufficient history, CBF as a fallback for cold start and diversity injection, a ranking layer incorporating business signals on top.</p>
+          <p>At Walmart, 270M+ weekly customer visits makes the co-purchase graph dense enough for CF to find signal on almost any item. But CBF remains essential for the long tail of the SKU catalog and the private label strategy.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/network700/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Netflix's "Because you watched Oppenheimer" row is CF — it's not analyzing the film's attributes, it's noticing that the same users who watched Oppenheimer also watched Dunkirk and 1917. Spotify's "More like this" playlist for a specific song is CBF — it's matching tempo, key, and genre attributes, not asking what similar listeners chose. Most production systems run both simultaneously and blend the outputs at ranking time.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q4</span><span class="q-cat">Fundamentals</span></div>
+          <h3>How do you think about exploration vs. exploitation in a recommendation system?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Tests whether you understand a rec engine can get stuck optimizing for short-term engagement at the expense of long-term user value.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('algorithms');return false;" href="#">Module 2 — How Engines Work</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h4')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a4')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h4"><h4>Think Through These First</h4><ul>
+          <li>If you only recommend things you're confident a user will click, what happens to diversity over time?</li>
+          <li>What's the business risk of too much exploitation? Too much exploration?</li>
+          <li>How would you decide what percentage of impressions to "explore" with?</li>
+          <li>Think about multi-armed bandits intuitively — how do they balance both?</li>
+        </ul></div>
+        <div class="answer-panel" id="a4"><h4>Strong Answer</h4>
+          <p>Exploitation = recommending items the system is highly confident about. Exploration = occasionally surfacing uncertain items — to learn, keep things fresh, surface new inventory.</p>
+          <p>If you only exploit: the user sees the same categories repeatedly. The model stops learning. You miss new interests and long-tail items. If you only explore: CTR drops, users get frustrated, revenue falls.</p>
+          <p>The multi-armed bandit framework dynamically allocates impressions between known winners and unproven candidates, updating in real time. Unlike a static A/B test, it shifts traffic toward what's working as it learns.</p>
+          <p>My approach: <strong>ring-fence exploration slots</strong> (~10–15% of rec real estate); <strong>personalize the exploration rate</strong> (new users see more, loyal users less); <strong>measure separately</strong> (track new category adoption); <strong>tie to business goals</strong> (especially valuable when launching private label or expanding a new category).</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/balance300/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Spotify's Discover Weekly is pure exploration — it deliberately surfaces artists you've never heard, because Spotify's model has concluded you'd probably like them. Your Daily Mix is exploitation — it plays what the model knows you'll enjoy. Same platform, two different strategies running side by side. Walmart does this too: the "Frequently Bought Together" row is exploitation (high confidence). A "You might also like" row in a new category is exploration (lower confidence, but expanding your basket).</p></div>
+        </div>
+      </div>
+
+      <div class="cat-label"><div class="line"></div><span>Category 2 — Metrics &amp; Measurement</span><div class="line"></div></div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q5</span><span class="q-cat">Metrics</span></div>
+          <h3>How would you measure the success of a new recommendation feature?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>PMs live and die by metrics. Tests whether you build a measurement framework capturing both user value and business impact.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('algorithms');return false;" href="#">Module 2 — How Engines Work</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h5')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a5')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h5"><h4>Think Through These First</h4><ul>
+          <li>What's the difference between engagement metrics and business outcome metrics?</li>
+          <li>Can a recommendation be "successful" by CTR and still be harmful?</li>
+          <li>What metrics would you never want to degrade, even if your primary metric wins?</li>
+          <li>What does success look like at different time horizons — 2 weeks vs. 6 months?</li>
+        </ul></div>
+        <div class="answer-panel" id="a5"><h4>Strong Answer</h4>
+          <p>I'd organize metrics into three tiers: engagement, business outcomes, and system health.</p>
+          <p><strong>Engagement (leading indicators):</strong> CTR on recommended items, add-to-cart rate, recommendation acceptance rate (% of sessions with at least one rec click).</p>
+          <p><strong>Business outcomes (what actually matters):</strong> Revenue attributed to recommendations, AOV lift (are recs expanding the basket?), gross margin contribution, incremental purchase rate via holdout group.</p>
+          <p><strong>System health (guardrails):</strong> Recommendation diversity score, serendipity rate (% of clicks from outside user's top-3 categories), model staleness.</p>
+          <p>I'd also build a guardrail dashboard — things I never want to harm: page latency, privacy compliance event rate, organic search cannibalization.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/analytics600/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Imagine Walmart launches a "Frequently Bought Together" carousel below the product page. Week 1 metrics: CTR 4.2%, add-to-cart rate up 9%, revenue per session up $1.40. Those are the engagement and business outcome tiers. But you'd also check: did recommendation diversity drop? (Are we just showing the same 3 SKUs to everyone?) Did it slow the page? Did it eat into organic search revenue? You want all 3 tiers green before you call it a win.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q6</span><span class="q-cat">Metrics</span></div>
+          <h3>How would you set up an A/B test for a recommendation algorithm change?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Tests knowledge of A/B testing nuances specific to recommendation systems — novelty bias, network effects, interference — that standard tests don't handle well.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('metrics');return false;" href="#">Module 5 — Metrics</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h6')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a6')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h6"><h4>Think Through These First</h4><ul>
+          <li>What's your unit of randomization — user, session, or item? Does it matter?</li>
+          <li>What's novelty bias and how might it inflate early results?</li>
+          <li>Inventory interference: if user A in treatment buys a product and it sells out, does that affect control group users?</li>
+          <li>When would you call the test a failure even if the primary metric wins?</li>
+        </ul></div>
+        <div class="answer-panel" id="a6"><h4>Strong Answer</h4>
+          <p><strong>1. Clear hypothesis:</strong> "Algorithm B will increase add-to-cart rate by 5% vs. Algorithm A, without reducing average order value."</p>
+          <p><strong>2. Randomization at user level</strong> (not session). Recommendation quality is cumulative across sessions — session-level randomization introduces within-user contamination.</p>
+          <p><strong>3. Duration:</strong> Run until 95% confidence AND at least 2 full purchase cycles. Weekly shopping patterns matter at Walmart.</p>
+          <p><strong>4. Watch for novelty bias:</strong> New algorithms often show inflated early CTR. Flag week-1 results; look at stabilized week 3+ numbers.</p>
+          <p><strong>5. Inventory interference:</strong> Monitor stockout rates as a confound for high-volume items.</p>
+          <p><strong>6. Guardrail metrics:</strong> Call the test a failure even if add-to-cart rate rises if: revenue per session drops, return rate increases, or page latency exceeds threshold.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/experiment500/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Walmart wants to test a new model that retrains on purchase signals instead of click signals. You randomize at the user level — 50/50 split. You run for 4 weeks (2 full Walmart weekly shopping cycles). Week 1 shows treatment CTR up 8% — you ignore this, it's novelty bias. Week 3 the signal stabilizes: add-to-cart rate is up 4.1%, revenue per session is up $1.20. But you also see return rates are up 1.2% in treatment. That's your guardrail metric firing. Before declaring a win, you need to understand why. Returns could mean the model is surfacing less-considered purchases — technically a conversion win but a trust loss over time.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q7</span><span class="q-cat">Metrics</span></div>
+          <h3>If CTR goes up but revenue goes down, what do you do?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Diagnostic and judgment question. Tests whether you understand the difference between proxy metrics and outcome metrics.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('metrics');return false;" href="#">Module 5 — Metrics</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h7')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a7')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h7"><h4>Think Through These First</h4><ul>
+          <li>What kinds of products might drive high CTR but low conversion?</li>
+          <li>Could there be a time-lag issue? Clicks happen immediately; revenue can lag.</li>
+          <li>Is this a measurement problem, a product problem, or a business logic problem?</li>
+          <li>What data would you pull first to narrow down the cause?</li>
+        </ul></div>
+        <div class="answer-panel" id="a7"><h4>Strong Answer</h4>
+          <p><strong>Step 1: Verify the data.</strong> Confirm the measurement window is aligned — revenue can lag clicks by days for high-consideration items. Verify attribution isn't double-counting.</p>
+          <p><strong>Step 2: Segment the analysis.</strong> Which categories are driving the CTR spike? If it's low-ASP items, CTR rises while revenue falls. What's the click-to-purchase conversion rate? If conversion dropped, recs are generating curiosity clicks, not purchase intent.</p>
+          <p><strong>Step 3: Likely root causes.</strong> Algorithm over-indexing on "clickbait" items. We inadvertently shifted recs toward a lower-ASP category. Model optimizing for clicks as the training signal, but clicks ≠ revenue.</p>
+          <p><strong>Step 4: Response.</strong> Pause shipping the algorithm change if mid-A/B test. Medium-term: retrain the model with revenue as the optimization target. Add revenue per impression as a primary metric going forward.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/investigate200/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Imagine Walmart's "Top Trending Today" carousel gets a CTR spike after surfacing a viral TikTok product — a $4 silicone kitchen gadget everyone's curious about. Clicks go up 30%. But revenue per session drops because $4 impulse items displace $40 product recommendations. The model was optimizing for clicks, not dollars. The fix: retrain with purchase probability × item price as the optimization target, not raw CTR.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q8</span><span class="q-cat">Metrics</span></div>
+          <h3>How do you measure the long-term impact of personalization on customer lifetime value?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>LTV is the ultimate metric — but notoriously hard to attribute to a single feature. Tests strategic thinking and measurement sophistication.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('metrics');return false;" href="#">Module 5 — Metrics</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h8')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a8')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h8"><h4>Think Through These First</h4><ul>
+          <li>What's the fundamental challenge of attributing LTV impact to a specific personalization feature?</li>
+          <li>How would you design an experiment where "long-term" measurement is practical?</li>
+          <li>What LTV components can personalization affect? (AOV? frequency? churn?)</li>
+          <li>What's a proxy metric that's faster to measure but directionally correlated with LTV?</li>
+        </ul></div>
+        <div class="answer-panel" id="a8"><h4>Strong Answer</h4>
+          <p><strong>1. Long-running holdout group.</strong> Before any major personalization investment, establish a permanent holdout cohort — 2–5% of users see no personalization. Over 6–12 months, compare LTV metrics. The gold standard.</p>
+          <p><strong>2. Break LTV into components.</strong> LTV = AOV × Purchase Frequency × Customer Lifetime. Personalization can move all three. Measure each separately.</p>
+          <p><strong>3. Category adoption as a fast proxy.</strong> Getting a user to purchase from a new category is a strong 30–90 day predictor of LTV growth — fast enough to be actionable.</p>
+          <p><strong>4. Cohort analysis.</strong> Compare 12-month behavior of high-rec-engagement users vs. others. Control for prior purchase history to isolate the effect.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/loyalty900/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Amazon has run a permanent holdout group for Prime recommendations for years — a small percentage of users always get generic recs, so Amazon always has a clean baseline to compare against. For a fast proxy: if personalization gets someone to buy from the Pet Care category for the first time, that single cross-category purchase predicts dramatically higher 12-month spend. Category adoption = LTV signal you can measure in weeks, not years.</p></div>
+        </div>
+      </div>
+
+      <div class="cat-label"><div class="line"></div><span>Category 3 — Product Strategy &amp; Trade-offs</span><div class="line"></div></div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q9</span><span class="q-cat">Strategy</span></div>
+          <h3>How would you prioritize recommendation real estate against the ads team?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Classic internal conflict at any large retailer. Walmart Connect is growing fast. Tests stakeholder navigation and platform thinking.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('metrics');return false;" href="#">Module 5 — Metrics</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h9')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a9')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h9"><h4>Think Through These First</h4><ul>
+          <li>What happens to user trust if every recommendation is actually a paid placement?</li>
+          <li>How do you frame this as a shared goal rather than zero-sum?</li>
+          <li>Should all surfaces have the same ads-to-organic ratio? Think about user intent.</li>
+          <li>What data would you use to make the case for protecting organic space?</li>
+        </ul></div>
+        <div class="answer-panel" id="a9"><h4>Strong Answer</h4>
+          <p><strong>Frame the shared goal:</strong> Both teams want users who trust Walmart's recommendations enough to click. If ads degrade quality to the point where users stop engaging, the ads business suffers too.</p>
+          <p><strong>Establish a UX floor:</strong> Joint working agreement — sponsored items must be relevance-screened, and the ratio of sponsored to organic doesn't exceed a defined threshold per module.</p>
+          <p><strong>Differentiate real estate by intent:</strong> High-intent surfaces (cart, checkout, post-purchase) dominated by organic. Upper-funnel (homepage, category browse) can tolerate higher ad density.</p>
+          <p><strong>Measure the externality:</strong> Track how recommendation CTR, AOV, and conversion degrade as ad load increases. Creates data-driven leverage.</p>
+          <p><strong>LTV escalation path:</strong> If bilateral agreement fails, bring it to a shared business review. Show the math: a user who stops trusting recommendations is worth less to the platform over 3 years than the marginal ad revenue from one session.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/advertising100/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> On the Walmart cart page, there's a recommendation slot below your items. Should it show a battery (the organic rec — you're buying a flashlight) or a sponsored camping gear ad from a brand that paid for placement? The organic rec has a 12% add-to-cart rate. The sponsored slot earns $0.40 per impression. If the sponsored ad drops the rec CTR from 12% to 7%, you've just given up $0.80 in expected basket revenue to earn $0.40 in ad revenue. The data makes the case — you don't need politics.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q10</span><span class="q-cat">Strategy</span></div>
+          <h3>If you had to build a personalization feature from scratch at Walmart, where would you start?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Open-ended strategy question. Reveals how you scope, prioritize, and think about building from zero.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('ads');return false;" href="#">Module 4 — Ads vs. Recs</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h10')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a10')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h10"><h4>Think Through These First</h4><ul>
+          <li>What's the highest signal-to-noise surface area to learn on?</li>
+          <li>What data do you already have vs. what would you need to build?</li>
+          <li>What's the simplest version that creates measurable value? (Not the perfect system — the first deployable slice)</li>
+          <li>Why might the homepage NOT be the right starting point?</li>
+        </ul></div>
+        <div class="answer-panel" id="a10"><h4>Strong Answer</h4>
+          <p>I'd start with <strong>post-purchase email and notifications</strong> — not glamorous, but the highest signal-to-noise environment to learn in.</p>
+          <p>Why: the user just revealed maximum intent — they bought something. You have a clean, known signal. Getting it wrong doesn't disrupt the shopping session itself.</p>
+          <p><strong>Build sequence:</strong> Weeks 1–4: define the data model — what signals do we have, how fresh is it? Month 2: ship a rules-based v1 with no ML. Month 3–4: introduce a simple CF model, measure lift over the rules baseline. Month 5+: expand to on-site placements.</p>
+          <p>Why not the homepage first: most traffic but also the most competing priorities — merchandising, promotions, new arrivals. A political and technical minefield for a v1. My supply chain background applies immediately in step 1 — I know which inventory systems hold the signal data and what quality issues to expect.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/foundation350/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Think about the post-purchase confirmation page after buying a Keurig. That's your highest-signal moment — someone just bought a coffee maker. The obvious rec is K-Cups. You have zero uncertainty, and the user is in a "yes" mindset. You learn quickly, you fail safely (if the rec is wrong, they've already checked out), and you're building a dataset. That's a much better first experiment than trying to personalize the Walmart homepage, which has 30 teams competing for every pixel.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q11</span><span class="q-cat">Strategy</span></div>
+          <h3>A category merchant wants to promote a specific product in recommendations. How do you handle this?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Stakeholder management and integrity question. Merchants have enormous influence at Walmart. Tests whether you can push back diplomatically while finding a path to yes.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('algorithms');return false;" href="#">Module 2 — How Engines Work</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h11')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a11')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h11"><h4>Think Through These First</h4><ul>
+          <li>What's the legitimate business reason behind the request?</li>
+          <li>What's the risk if you simply say yes with no guardrails?</li>
+          <li>Is there a way to honor the intent without breaking recommendation integrity?</li>
+          <li>What precedent does an unguarded yes set for future requests?</li>
+        </ul></div>
+        <div class="answer-panel" id="a11"><h4>Strong Answer</h4>
+          <p><strong>First, understand the ask.</strong> Why does the merchant want to promote this? Overstock, vendor commitment, new launch? The reason changes the right solution.</p>
+          <p><strong>Reframe:</strong> "I want to help you move this product. But injecting it into all recommendations regardless of relevance will hurt your conversion rate — users who aren't in-market won't buy it, and we'll erode trust in the module over time."</p>
+          <p><strong>Menu of compliant solutions:</strong> Sponsored placement via Walmart Connect. Relevance-gated promotion (surface only to users with relevant signals). Exploration slot (test window — if it performs, it earns organic placement). Email/push campaign (often outperforms rec injection for a specific SKU anyway).</p>
+          <p><strong>What I wouldn't do:</strong> Inject an irrelevant product into high-intent slots with no relevance filter. That's how you start to lose the trust that makes the whole system worth anything.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/merchant750/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> A merchant comes to you with 50,000 units of a knife set they need to move before a vendor deadline. The right answer isn't "put it in all carousels." The right answer is: find the 200,000 users who've bought kitchen equipment in the last 6 months and surface it there. That's relevance-gated promotion — the merchant gets their volume goal, the recs stay credible, and you've built a working model for every future merchant ask.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q12</span><span class="q-cat">Strategy</span></div>
+          <h3>How do you balance personalization with discovery?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Pure personalization creates filter bubbles. Discovery is a major value driver for a retailer with 150M+ SKUs. Tests nuanced product thinking.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('ads');return false;" href="#">Module 4 — Ads vs. Recs</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h12')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a12')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h12"><h4>Think Through These First</h4><ul>
+          <li>What moments in a session are users most open to discovery vs. most in execution mode?</li>
+          <li>What signals tell you a user is in "browse mode" vs. "task mode"?</li>
+          <li>How do you measure whether a discovery recommendation is "working"?</li>
+          <li>How does discovery relate to basket expansion and category growth?</li>
+        </ul></div>
+        <div class="answer-panel" id="a12"><h4>Strong Answer</h4>
+          <p><strong>Core insight:</strong> Discovery and personalization aren't opposites. The best discovery is still personalized — it operates at the edge of your taste graph, not the center. "You bought hiking boots and trail mix — here's a lightweight camping stove" is discovery, but it's informed by who you are.</p>
+          <p><strong>Match discovery intensity to user mode:</strong> Task mode (search → cart → checkout): minimize discovery. Browse mode (homepage, Deals, post-purchase): maximize discovery.</p>
+          <p><strong>Mechanics:</strong> Edge-of-graph recommendations (1–2 hops, not 10). Social proof anchoring (discovery feels less risky with strong ratings). Occasion-based hooks ("Getting ready for summer?"). Trend injection (what's trending in the user's demographic or geography).</p>
+          <p><strong>Measuring discovery:</strong> "New category adoption rate" as the primary KPI. Also track serendipity score — % of rec clicks from outside the user's top-3 purchase categories.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/discovery450/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Spotify's Discover Weekly is the gold standard for personalized discovery. It doesn't show you your favorite artists (that's exploit mode). It finds artists who are 1–2 hops away on the taste graph from music you've already liked — close enough to feel familiar, far enough to feel new. At Walmart, this looks like: a regular home baker who always buys vanilla extract and baking powder gets a "Discover" carousel surfacing specialty pastry tools — adjacent to her world, but not something she'd have searched for.</p></div>
+        </div>
+      </div>
+
+      <div class="cat-label"><div class="line"></div><span>Category 4 — Walmart / Retail Specific</span><div class="line"></div></div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q13</span><span class="q-cat">Walmart</span></div>
+          <h3>How does Walmart's omnichannel presence affect your personalization strategy?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Separates Walmart-specific thinking from generic e-commerce answers. The physical store footprint is its biggest differentiation — most candidates underuse it.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('fundamentals');return false;" href="#">Module 1 — What Is Personalization?</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h13')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a13')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h13"><h4>Think Through These First</h4><ul>
+          <li>What data exists about in-store behavior that doesn't exist for a pure e-commerce player?</li>
+          <li>How does in-store grocery shopping predict what a customer wants online?</li>
+          <li>What friction exists in stitching online and offline data?</li>
+          <li>How does knowing someone's preferred store location change what you surface?</li>
+        </ul></div>
+        <div class="answer-panel" id="a13"><h4>Strong Answer</h4>
+          <p>Walmart's omnichannel footprint is its single biggest personalization advantage over Amazon — and largely underutilized.</p>
+          <p><strong>What the store unlocks:</strong> Grocery purchase history (weekly, habitual, high-signal). Pharmacy data — prescription refill patterns are among the most predictable behaviors imaginable. Foot traffic patterns. Department-level signals — a consistent in-store Sporting Goods shopper is a high-value target for online sporting goods recs, even with no online click history.</p>
+          <p><strong>The stitching challenge:</strong> Online and offline data live in different systems. Identity resolution — connecting in-store purchases to online profiles — is the foundational investment before building personalization on top.</p>
+          <p><strong>Location-aware personalization:</strong> A customer within 5 miles of a specific store should see recommendations accounting for that store's local inventory, regional events, and local trending items.</p>
+          <p>My supply chain background helps directly — I understand how store-level inventory systems work and where the data lives.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/retail850/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> A new user signs up for Walmart.com in September. She's never clicked a single product online. But for the past 3 months, she's been buying Similac formula, Huggies, and baby food in-store every week. Walmart already knows she has a young child, she's a weekly shopper, and she's brand-consistent. Her first session on Walmart.com shows baby gear, toddler clothing, and a stroller recommendation — before she's typed a single search query. That's the omnichannel advantage Amazon can't replicate.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q14</span><span class="q-cat">Walmart</span></div>
+          <h3>How would you use supply chain and inventory data to improve recommendations?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>This question is designed for Fabian. His supply chain background is a genuine advantage — they want to see if he can connect it directly to the product problem.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('walmart');return false;" href="#">Module 3 — Walmart Context</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h14')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a14')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h14"><h4>Think Through These First</h4><ul>
+          <li>What happens when a recommendation surfaces an out-of-stock item? What does that cost?</li>
+          <li>Think about the difference between recommending what's popular nationally vs. available at the user's fulfillment node.</li>
+          <li>What inventory signals would help you rank two equally-relevant items differently?</li>
+          <li>How does excess inventory create a business opportunity for personalization?</li>
+        </ul></div>
+        <div class="answer-panel" id="a14"><h4>Strong Answer</h4>
+          <p>This is where my background becomes a direct advantage.</p>
+          <p><strong>Real-time availability filtering:</strong> Never surface an item out of stock at the user's nearest fulfillment node. Many systems use stale feeds. I'd push for a live inventory API integration with a 1-hour cached feed fallback.</p>
+          <p><strong>Inventory-adjusted ranking:</strong> Between two equally relevant items, rank the one with deeper inventory higher. A product with 3 units at the DC shouldn't rank equally with one that has 5,000.</p>
+          <p><strong>Overstock as a discovery signal:</strong> Excess inventory is a cost. Personalization can be a demand lever — boost overstocked categories in exploration slots for users who are in-market.</p>
+          <p><strong>Replenishment-aware timing:</strong> For consumables, combine purchase history with DC stock levels to time recommendations when the user is running low and the item is 2 days from shipping.</p>
+          <p><strong>Last-mile routing:</strong> Same-day availability in the user's zip is a conversion multiplier. Rank items with same-day fulfillment higher than identical items with 5-day shipping.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/warehouse650/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Walmart has 30,000 units of paper towels at a regional DC that are 90 days from their warehouse rotation date. Without personalization: markdown, slow bleed. With personalization: boost that SKU in "Replenishment" recommendation slots for the 500,000 users in that region who've bought paper towels in the last 2 months. The users get a well-timed nudge on something they actually need. The DC clears inventory without a margin hit. Same-day delivery for that item gets surfaced to users within 30 miles. The rec engine just did what a good operations manager would have done manually.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q15</span><span class="q-cat">Walmart</span></div>
+          <h3>How do you think about privacy and first-party data in your personalization strategy?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Privacy is a regulatory and reputational risk. A PM in this space needs to understand the data strategy trade-offs, not just defer to legal.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('walmart');return false;" href="#">Module 3 — Walmart Context</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h15')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a15')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h15"><h4>Think Through These First</h4><ul>
+          <li>What's happening in the regulatory environment (CCPA, cookie deprecation)?</li>
+          <li>How does Walmart's first-party data position compare to retailers who rely on third-party data?</li>
+          <li>What's the "creepiness line" in personalization?</li>
+          <li>How do you turn a privacy constraint into a competitive advantage?</li>
+        </ul></div>
+        <div class="answer-panel" id="a15"><h4>Strong Answer</h4>
+          <p><strong>Strategic context:</strong> Third-party cookie deprecation destroyed the surveillance-advertising model many retailers depend on. Walmart's position is strong — massive first-party data that doesn't depend on cross-site tracking. That's a moat worth protecting.</p>
+          <p><strong>The trust contract with users:</strong> "You bought coffee last month, here's a refill reminder" feels helpful. "We know you've been stressed based on your browsing patterns" feels invasive. The line: purchase and explicit signals = acceptable. Inferring sensitive attributes without consent = creepy and legally risky.</p>
+          <p><strong>Product design for trust:</strong> "Why am I seeing this?" label. Preference center. Opt-down (reduce personalization) not just opt-out (eliminate it entirely).</p>
+          <p><strong>Business case for privacy-forward design:</strong> Users who trust Walmart with their data share more of it willingly — which increases recommendation quality in a virtuous cycle. Privacy as user benefit, not legal checkbox.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/privacy250/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> In 2012, Target's algorithm inferred a teenager was pregnant based on her purchase patterns (unscented lotion, supplements, cotton balls) and sent baby product coupons — before she'd told her family. Her father complained to the store. The story went viral. That's the clearest example of crossing the "creepiness line" — technically accurate, completely unacceptable. The rule Fabian should internalize: you can use data to make someone's experience more convenient; you cannot use data to reveal or exploit something they haven't shared with you.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q16</span><span class="q-cat">Walmart</span></div>
+          <h3>What post-purchase recommendation strategy would you prioritize, and why?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Post-purchase is critical and often underinvested. They want a clear point of view on the highest-value opportunity.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('walmart');return false;" href="#">Module 3 — Walmart Context</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h16')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a16')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h16"><h4>Think Through These First</h4><ul>
+          <li>Think about the user's mental state immediately after purchase.</li>
+          <li>What are the 3–4 most common post-purchase recommendation patterns? Which has highest commercial value at Walmart?</li>
+          <li>Does the channel change the strategy? (confirmation page vs. email vs. push)</li>
+          <li>What metric would tell you your strategy is working?</li>
+        </ul></div>
+        <div class="answer-panel" id="a16"><h4>Strong Answer</h4>
+          <p>Post-purchase is where personalization can feel most like a service and least like advertising — which is exactly why it's my highest-priority surface.</p>
+          <p><strong>My priority:</strong> Lead with <strong>complementary items</strong> (highest AOV lift, works across all categories) and <strong>replenishment</strong> (grocery is Walmart's highest-frequency vertical — owning the replenishment loop is strategically critical for subscription-like retention).</p>
+          <p><strong>Channel strategy:</strong> Confirmation page = complementary items (user still in purchase mode). Email at 7 days = replenishment prompt + review request. Push at 21 days = category expansion.</p>
+          <p><strong>Success metrics:</strong> Add-to-cart rate from post-purchase modules tracked separately from browse-context recs, plus repeat purchase rate for replenishment-targeted categories.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/purchase550/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> You buy a Keurig on Walmart.com. The confirmation page immediately shows K-Cups and a reusable filter — you're still in purchase mode, basket expansion is easy. 7 days later, an email arrives: "Enjoying your Keurig? Rate it + see what others are brewing." It surfaces 3 pod varieties based on your coffee purchase history. 30 days later, a push notification: "Time to restock? Your K-Cups usually last about a month." That's a 3-touchpoint post-purchase sequence, each timed to a different mental state, each earning a different type of revenue.</p></div>
+        </div>
+      </div>
+
+      <div class="cat-label"><div class="line"></div><span>Category 5 — Behavioral / Background</span><div class="line"></div></div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q17</span><span class="q-cat">Behavioral</span></div>
+          <h3>Tell me about a time you made a data-driven product decision.</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Behavioral questions reveal how you actually work. They want a concrete example of your analytical process and instincts backed by evidence.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('strategy');return false;" href="#">Module 6 — PM Strategy</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h17')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a17')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h17"><h4>Reflect on Your Own Experience</h4><ul>
+          <li>Think about a moment where data told you something counterintuitive — and you acted on it despite gut instinct or stakeholder pressure.</li>
+          <li>Did you ever change a routing, inventory, or fulfillment decision based on data analysis?</li>
+          <li>Use STAR format: Situation, Task, Action, Result.</li>
+          <li>The "data-driven" part should show you doing analysis, not just reading a dashboard someone handed you.</li>
+        </ul></div>
+        <div class="answer-panel" id="a17"><h4>Answer Framework (adapt to your real story)</h4>
+          <p><strong>Situation:</strong> Our DC was showing 15% higher unplanned stockout rates for household consumables in Q4, despite inventory models predicting adequate stock.</p>
+          <p><strong>Task:</strong> Investigate whether the issue was in the forecasting model or replenishment triggers. The prevailing assumption: forecast error.</p>
+          <p><strong>Action:</strong> Pulled 18 months of historical data, segmented stockout events by SKU, region, time-of-week. Found forecast accuracy was fine — the real issue was that replenishment lead times had quietly increased by 1.5 days due to a carrier change, but safety stock calculations hadn't been updated. Built a model showing expected vs. actual stockout rates under old vs. corrected parameters.</p>
+          <p><strong>Result:</strong> The logistics team initially pushed back. I ran the numbers for the top 20 highest-revenue SKUs to make it concrete. Stockout rates dropped 11% in the following quarter.</p>
+          <p><strong>Connection to this role:</strong> "The same analytical discipline applies to personalization — surface the data, challenge the assumption, quantify the cost of inaction."</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/decision150/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> At Walmart.com, this same discipline applies: a senior stakeholder says "our recommendations aren't working, we need to rebuild the model." Your job isn't to agree or disagree — it's to pull the data first. Which categories have low CTR? Is it a model problem or a data freshness problem? Are the low-performing recs targeting the wrong segment, or is the content itself weak? The answer changes the intervention completely. That's the supply chain analyst's reflex — don't assume, segment.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q18</span><span class="q-cat">Behavioral</span></div>
+          <h3>How would you work with data scientists to improve a recommendation model?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>PMs in ML-adjacent roles either abdicate to the DS or try to dictate. Neither is right. They want a collaborative, structured, intellectually engaged approach.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('strategy');return false;" href="#">Module 6 — PM Strategy</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h18')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a18')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h18"><h4>Think Through These First</h4><ul>
+          <li>What's the PM's role vs. the data scientist's role?</li>
+          <li>How do you translate a business problem into a model problem in a way that's useful?</li>
+          <li>What smart questions would you ask in a model review?</li>
+          <li>How do you handle disagreement between what the model predicts and your intuition?</li>
+        </ul></div>
+        <div class="answer-panel" id="a18"><h4>Strong Answer</h4>
+          <p>My approach: <strong>translator and problem owner</strong> — not a pseudo-data scientist, not hands-off.</p>
+          <p><strong>Define problems in business terms first:</strong> "We're losing customers in grocery 60 days after first purchase" — not "change the embedding weights." The DS figures out the model approach.</p>
+          <p><strong>Bring the offline/online gap to their attention:</strong> Share A/B test results so they can calibrate their offline evaluation criteria. A model can score well on NDCG but underperform on GMV.</p>
+          <p><strong>Smart questions in model reviews:</strong> "What signals is the model using? Where does it fail? What's the confidence distribution — if it's uncertain for 40% of users, that's a product design problem too."</p>
+          <p><strong>Protect their time:</strong> Own the A/B test infrastructure, experimentation calendar, and guardrail metric definitions so DSs can focus on modeling, not logistics.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/teamwork950/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Fabian walks into a DS review. The model shows strong NDCG offline — the ranking looks great on paper. Fabian asks: "What percentage of users are in the low-confidence tail — where the model isn't sure what to show?" The DS says 40%. Fabian follows up: "And what does the model default to for those users — popularity-based? Because if 40% of our users are seeing generic recs, that's not a model problem, that's a product design problem. We should build a separate onboarding flow for those users." That's the right PM move — not re-architecting the model, but noticing the product gap the model doesn't know it's creating.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q19</span><span class="q-cat">Behavioral</span></div>
+          <h3>Describe how your supply chain background makes you a better PM for personalization.</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Your transition story question — the most important one to nail. Tests whether the career move makes intuitive sense and whether you've done the intellectual work of connecting your past to your future.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('strategy');return false;" href="#">Module 6 — PM Strategy</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h19')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a19')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h19"><h4>Think Through These First</h4><ul>
+          <li>Don't just say "I understand data" — be specific about what supply chain taught you that directly applies.</li>
+          <li>Supply chains are complex, multi-variable systems with feedback loops. What does that have in common with recommendation engines?</li>
+          <li>How does knowing what happens after the recommendation make you a better PM?</li>
+          <li>What constraints do most personalization PMs not know about that you do?</li>
+        </ul></div>
+        <div class="answer-panel" id="a19"><h4>Strong Answer</h4>
+          <p>My supply chain background gives me three specific advantages a traditional PM without operations experience simply doesn't have.</p>
+          <p><strong>1. Full-funnel thinking — I know what happens after the click.</strong> Most personalization PMs optimize for the click or add-to-cart. I've seen what happens after: picked, packed, routed, delivered. I know that recommending an item in a DC 800 miles from the customer has a different cost profile than one in a local fulfillment node. Recommending out-of-stock items isn't just a UX failure — it's an operational failure with real costs.</p>
+          <p><strong>2. Data fluency across the supply chain stack.</strong> When a DS says "we need to integrate warehouse inventory signals into the recommendation ranking layer," I know exactly what data they're talking about, where it lives, how fresh it is, and what its quality issues are.</p>
+          <p><strong>3. Systems thinking under uncertainty.</strong> Supply chains are probabilistic systems full of feedback loops, constraints, and failure modes — exactly like recommendation engines. I know how to think about systems at scale and about the difference between optimizing a local variable vs. the system outcome.</p>
+          <p><strong>The connective tissue:</strong> A recommendation is only as good as the delivery promise behind it. I'm one of the few PM candidates who can own both sides of that equation.</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/logistics800/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> Most PM candidates can describe a recommendation algorithm. Very few can tell you what happens in the DC after the item is added to cart. Fabian can. "When I recommend a product that's stocked 800 miles from a customer's zip code, I know that means a 5-day delivery window — and I know that lower delivery speed drops conversion by ~12% based on Walmart's own data. So I'd rank an identical in-stock item from the local node higher, even if the model scores the distant item slightly more relevant. The last mile isn't a fulfillment problem — it's a recommendation design problem." No other candidate in that room is thinking at that level.</p></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-header"><div class="q-meta"><span class="q-num">Q20</span><span class="q-cat">Behavioral</span></div>
+          <h3>Where do you see personalization at Walmart in 3 years?</h3>
+          <div class="q-why"><strong>Why They're Asking</strong>Vision questions reveal ambition, strategic thinking, and how closely you've followed the industry. They want genuine excitement, not a job application answer.</div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('walmart');return false;" href="#">Module 3 — Walmart Context</a></div>
+        </div>
+        <div class="q-actions">
+          <button class="btn-hints" onclick="toggle(this,'h20')">💡 Show Hints</button>
+          <button class="btn-answer" onclick="toggle(this,'a20')">✓ Reveal Answer</button>
+        </div>
+        <div class="hints-panel" id="h20"><h4>Think Through These First</h4><ul>
+          <li>Which macro trends (AI, first-party data, physical-digital convergence) are most relevant to Walmart?</li>
+          <li>What's the gap between where Walmart is today and best-in-class personalization?</li>
+          <li>What would "personalization that feels like a personal shopper" actually mean in practice?</li>
+          <li>Be specific enough to sound credible, ambitious enough to sound exciting.</li>
+        </ul></div>
+        <div class="answer-panel" id="a20"><h4>Strong Answer</h4>
+          <p>Three years from now, I see personalization at Walmart evolving on three fronts.</p>
+          <p><strong>1. From product recommendations to life-context intelligence.</strong> Today, recs are mostly reactive — you bought X, here's Y. In three years, the best systems will be proactive and contextual. Walmart has the data to know you're about to host Thanksgiving, you have a toddler, you live 4 miles from a Sam's Club. That's not a recommendation engine — that's a personal shopper who knows your life.</p>
+          <p><strong>2. Omnichannel as a closed-loop personalization system.</strong> Online and in-store personalization should be the same system — your in-store scan feeds your online recs, your online search influences what's promoted in the aisle you're walking down via the app, and Walmart+ creates a single identity layer. Walmart's physical footprint — which Amazon can't replicate — becomes the engine for the richest consumer data profile in retail.</p>
+          <p><strong>3. Walmart Connect + personalization as a unified first-party ad platform.</strong> The key: making sponsored and organic recommendations feel unified — both powered by the same first-party data graph. That's the competitive moat against Google and Meta.</p>
+          <p><strong>My personal contribution:</strong> "I want to be the PM who builds the bridge between supply chain intelligence and recommendation relevance — a capability no one else in the market has thought to build, because no one else has the data."</p>
+          <div class="answer-img"><img src="https://picsum.photos/seed/vision1200/800/150" alt="" loading="lazy"></div>
+          <div class="callout yellow" style="margin-top:14px"><div class="icon">📍</div><p><strong>In practice:</strong> In 3 years, imagine opening Walmart.com in early November. Before you search anything, it surfaces: a Thanksgiving menu planner, a grocery list pre-filled with your usual items plus turkey and cranberry sauce (because it knows your household size from past Novembers), and a same-day delivery window from your local store. It knows you're hosting because you bought extra folding chairs last October. That's not science fiction — Walmart has every data point needed to build this today. The vision isn't "better recs." It's a system that knows your life well enough to feel genuinely useful, not just commercially convenient.</p></div>
+          <div class="read-more">📖 Go deeper → <a onclick="navigate('strategy');return false;" href="#">Module 6 — PM Strategy</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GLOSSARY ══ -->
+  <div class="page" id="page-glossary">
+    <div class="content">
+      <div class="page-header">
+        <div class="ph-num" style="background:#555">★</div>
+        <div><h2>Glossary — Know These Cold</h2><div class="sub">27 key terms to use fluently in every interview</div></div>
+      </div>
+      <div class="glossary-grid">
+        <div class="g-item"><div class="term">Collaborative Filtering</div><div class="def">"Users like you also bought X." Based on behavioral similarity across users — no content knowledge of items needed.</div></div>
+        <div class="g-item"><div class="term">Content-Based Filtering</div><div class="def">"Items similar to ones you've engaged with." Based on product attribute similarity. Good for new items.</div></div>
+        <div class="g-item"><div class="term">Hybrid Model</div><div class="def">Combines CF and CBF. The standard in production — gets the best of both approaches.</div></div>
+        <div class="g-item"><div class="term">Cold Start Problem</div><div class="def">How to personalize for new users or new items with no interaction history. Two variants require different solutions.</div></div>
+        <div class="g-item"><div class="term">Embedding</div><div class="def">Representing a user or item as a list of numbers (vector) so similar things cluster together in that vector space.</div></div>
+        <div class="g-item"><div class="term">Two-Tower Model</div><div class="def">Separate neural networks for users and items. Enables fast retrieval by pre-computing item vectors.</div></div>
+        <div class="g-item"><div class="term">Candidate Generation</div><div class="def">Stage 1 of the pipeline — narrows millions of items to ~500 plausible candidates. Prioritizes recall.</div></div>
+        <div class="g-item"><div class="term">Ranking</div><div class="def">Stage 2 — scores ~500 candidates with a richer model to produce the final recommendation list.</div></div>
+        <div class="g-item"><div class="term">Exploration vs. Exploitation</div><div class="def">Balancing showing items you're confident about (exploit) vs. uncertain items to gather data and prevent filter bubbles (explore).</div></div>
+        <div class="g-item"><div class="term">Multi-Armed Bandit</div><div class="def">Algorithm that dynamically balances exploration vs. exploitation, shifting traffic toward what's working in real time.</div></div>
+        <div class="g-item"><div class="term">CTR</div><div class="def">Click-through rate. Clicks ÷ impressions. Fast feedback signal — but dangerous to optimize in isolation.</div></div>
+        <div class="g-item"><div class="term">Conversion Rate</div><div class="def">Purchases ÷ clicks (or impressions). More directly tied to revenue than CTR. Sparser signal.</div></div>
+        <div class="g-item"><div class="term">GMV</div><div class="def">Gross Merchandise Value. Total dollar value of transactions. Top-line retail metric for recommendation performance.</div></div>
+        <div class="g-item"><div class="term">AOV</div><div class="def">Average Order Value. Are recommendations expanding the basket beyond what the user planned to buy?</div></div>
+        <div class="g-item"><div class="term">Incrementality</div><div class="def">Did the recommendation cause the purchase, or would it have happened anyway? Measured via holdout experiments.</div></div>
+        <div class="g-item"><div class="term">LTV (Lifetime Value)</div><div class="def">Total revenue expected from a customer over their relationship with Walmart. The strongest long-term argument for recommendation quality investment.</div></div>
+        <div class="g-item"><div class="term">NDCG</div><div class="def">Normalized Discounted Cumulative Gain. Offline metric that accounts for rank position — relevant items at rank 1 are worth much more than at rank 9.</div></div>
+        <div class="g-item"><div class="term">Precision@K / Recall@K</div><div class="def">Precision: what fraction of top K recs were relevant? Recall: what fraction of all relevant items appeared in top K?</div></div>
+        <div class="g-item"><div class="term">Yield Optimization</div><div class="def">Maximizing total revenue per page impression across both ads and organic recs — stops treating them as separate P&amp;Ls.</div></div>
+        <div class="g-item"><div class="term">Retail Media Network</div><div class="def">Infrastructure allowing brands to buy placements across a retailer's digital surfaces. Walmart Connect (~$3.4B revenue) is Walmart's version.</div></div>
+        <div class="g-item"><div class="term">First-Party Data</div><div class="def">Behavioral and transactional data collected directly by Walmart. The strategic moat in a post-cookie world.</div></div>
+        <div class="g-item"><div class="term">ROAS</div><div class="def">Return on Ad Spend. The ads team's primary metric. Personalization PMs need to translate their value into comparable revenue-language arguments.</div></div>
+        <div class="g-item"><div class="term">Filter Bubble</div><div class="def">When a rec system shows only things similar to what a user already knows, narrowing their experience over time.</div></div>
+        <div class="g-item"><div class="term">Feature Engineering</div><div class="def">Choosing and constructing the input signals for a model — user features, item features, context features. "Garbage in, garbage out."</div></div>
+        <div class="g-item"><div class="term">Real-Time vs. Batch Inference</div><div class="def">Batch: pre-computed scores, fast serving, stale. Real-time: runs at request time, captures live session intent, more complex infrastructure.</div></div>
+        <div class="g-item"><div class="term">Holdout Group</div><div class="def">A % of users who don't see personalization, maintained long-term to measure LTV impact. The gold standard for attribution.</div></div>
+        <div class="g-item"><div class="term">Novelty Bias</div><div class="def">Inflated early CTR in A/B tests because users click unfamiliar items out of curiosity. Flag week-1 results as unreliable.</div></div>
+      </div>
+
+      <div class="card" style="background:var(--blue); border-color:var(--blue); margin-top:28px;">
+        <h3 style="color:var(--yellow)">Fabian's Unique Angle — Weave This Into Every Answer</h3>
+        <p style="color:rgba(255,255,255,0.9)">"I'm the PM who understands that a recommendation is only as good as the delivery promise behind it."</p>
+        <ul style="color:rgba(255,255,255,0.82); margin-top:12px;">
+          <li>Inventory-aware recommendation ranking</li>
+          <li>Real-time availability signals at the fulfillment node level</li>
+          <li>Replenishment timing for consumables</li>
+          <li>Overstock as a demand-shaping lever</li>
+          <li>Last-mile routing as a recommendation differentiator</li>
+          <li>Regional demand patterns from forecasting models as personalization signals</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── GLOSSARY DATA — enhanced examples for key terms ──
+const GLOSSARY_EXAMPLES = {
+  "CTR": "Clickbait has high CTR. It gets clicks, then disappoints. Optimizing CTR alone is optimizing for attention — not purchases. A customer clicking a flashy rec that doesn't convert is worse than no rec at all.",
+  "GMV": "If recs drive 1,000 orders at $50 average, GMV = $50,000. It's the headline revenue number — but it doesn't tell you whether the customer would have bought anyway (incrementality) or whether it's a high-margin sale.",
+  "AOV": "A customer planned to spend $30 on detergent. They see 'Frequently Bought Together' and add fabric softener → order goes to $47. That $17 lift is AOV at work. Cross-sell recs are the main lever.",
+  "LTV": "A one-time buyer who spends $40 has an LTV of $40. A customer who discovers grocery through a rec and shops weekly for 3 years has an LTV of $15,000+. Organic recs build relationships — that's why they're worth more than a single ad impression.",
+  "NDCG": "Imagine the perfect product for you is ranked #8. NDCG is low — even though the right answer exists. Position matters because users rarely scroll. Rank 1 is worth exponentially more than rank 8.",
+  "ROAS": "Brand spends $10K on Walmart Connect placements, drives $40K in sales → ROAS = 4x. This is the language Walmart Connect speaks. You need to translate your rec team's value into ROAS-equivalent terms to win real estate arguments.",
+  "Incrementality": "Classic supply chain: did your promo cause the Q4 spike, or was it just seasonality? Same question for recs. A holdout group (no recs for 2% of users) tells you the true causal lift — not just correlation.",
+  "Filter Bubble": "Like a supply chain that only reorders what sold last month. You never discover new suppliers, never adapt to new demand. Users only seeing familiar categories → the model stops learning → recs slowly decay. Exploration slots are the fix.",
+  "Holdout Group": "2% of users see zero personalization for 12 months. Compare their LTV to everyone else. The difference = the true value your rec system generates. Without this, you're just taking attribution credit for purchases that would have happened anyway.",
+  "Novelty Bias": "New rec carousel ships. Week 1 CTR jumps 18%. Users are clicking because it's new — not because it's better. Wait 2–3 weeks before drawing conclusions from an A/B test.",
+  "First-Party Data": "Purchase history, searches, cart behavior — all owned by Walmart directly. In a post-cookie world, this is the moat. Most brands have to buy audience data. Walmart builds it internally from 270M customers/week.",
+  "Feature Engineering": "Adding 'days since last grocery purchase' might dramatically improve replenishment timing. Adding zip code might improve in-stock predictions. The PM's job: push for features that encode business intuition the model won't discover on its own.",
+  "Collaborative Filtering": "50,000 customers bought a cast iron skillet. 300 also bought a silicone mitt within 2 weeks. Nobody told the system they go together — it learned from pure behavior. No content knowledge needed.",
+  "Embedding": "Think of it as a map where similar products are plotted close together — learned from actual purchase patterns, not your category hierarchy. Running shoes and protein powder might be 'neighbors' even though they're in different departments.",
+  "Cold Start Problem": "New user → no history → what do you show them? New product → no interactions → how do you rank it? Two separate problems requiring different solutions (popularity defaults vs. content features).",
+  "Two-Tower Model": "One neural network learns user vectors, another learns item vectors independently. Pre-compute all item vectors offline. At request time, only compute the user vector and find nearest items. Fast enough for millions of items.",
+  "Candidate Generation": "Stage 1 of the pipeline. Narrows 10M+ catalog to ~500 plausible items using fast, approximate methods. Prioritizes recall — better to include a few wrong items than to miss good ones.",
+  "Exploration vs. Exploitation": "Exploitation: show what you're confident the user will like. Exploration: occasionally surface uncertain items to learn. Pure exploitation → filter bubbles + model stagnation. Epsilon-greedy = 90% exploit, 10% explore.",
+  "Multi-Armed Bandit": "Dynamically shifts traffic toward what's working in real time — no need to wait for an A/B test to conclude. Think of each 'arm' as a rec strategy; the algorithm learns which arms pay off faster.",
+  "Conversion Rate": "Purchases ÷ clicks (or impressions). More directly tied to revenue than CTR. Sparser signal — fewer purchases than clicks — so it takes longer to reach statistical significance in A/B tests.",
+  "Precision@K": "Of the top 10 recs you showed, how many did the user actually buy? High precision = high hit rate. But you could have high precision by only showing obvious items the user was already planning to buy.",
+  "Recall@K": "Of everything the user bought this month, what fraction appeared in your top 10 recs? High recall = you're not missing relevant items. A rec that covers only obvious purchases has low recall.",
+  "MRR": "Average of 1/rank of the first relevant result. If the first relevant item is always at position 2, MRR = 0.5. Useful for search-like rec contexts where finding the first good match quickly matters most.",
+  "Yield Optimization": "Instead of treating ads and recs as separate P&Ls competing for the same page, maximize total revenue per page impression across both. High-intent slots (cart) go organic; upper-funnel tolerates more ads.",
+  "Retail Media Network": "Walmart Connect charges brands for sponsored placements on Walmart's digital surfaces (~$3.4B revenue). Brands pay because Walmart's first-party purchase data makes targeting far more accurate than open web ads.",
+  "Real-Time vs. Batch Inference": "Batch: pre-compute scores for all users overnight, serve instantly but stale. Real-time: run the model at the moment of the request, captures live session intent but needs millisecond infrastructure.",
+  "Hybrid Model": "Combines collaborative filtering (behavior-based) and content-based filtering (attribute-based). Best of both: handles new items via content features, captures non-obvious patterns via behavior. The production standard."
+};
+
+// ── BUILD FULL GLOSSARY FROM DOM + ENHANCED EXAMPLES ──
+let GLOSSARY = {};
+
+function buildGlossaryFromDOM() {
+  document.querySelectorAll('#page-glossary .g-item').forEach(function(item) {
+    const termEl = item.querySelector('.term');
+    const defEl = item.querySelector('.def');
+    if (!termEl || !defEl) return;
+    const termText = termEl.textContent.trim();
+    const defText = defEl.textContent.trim();
+    // Find if there's an enhanced example
+    const example = GLOSSARY_EXAMPLES[termText] || null;
+    GLOSSARY[termText] = { plain: defText, example: example };
+  });
+}
+
+// ── TOOLTIP LOGIC (hover-based) ──
+let hideTimer = null;
+const tooltip = document.getElementById('gtooltip');
+
+function positionTooltip(el) {
+  const rect = el.getBoundingClientRect();
+  let top = rect.bottom + 10;
+  let left = rect.left;
+  if (left + 315 > window.innerWidth - 8) left = window.innerWidth - 323;
+  if (left < 8) left = 8;
+  if (top + 250 > window.innerHeight) top = rect.top - 260;
+  tooltip.style.top = top + 'px';
+  tooltip.style.left = left + 'px';
+}
+
+function showTooltip(el) {
+  clearTimeout(hideTimer);
+  const key = el.dataset.gterm;
+  const data = GLOSSARY[key];
+  if (!data) return;
+  document.getElementById('gt-term').textContent = key;
+  document.getElementById('gt-plain').textContent = data.plain;
+  const exEl = document.getElementById('gt-example');
+  const exBlock = document.getElementById('gtooltip').querySelector('.gt-example');
+  if (data.example) {
+    exEl.textContent = data.example;
+    exBlock.style.display = 'block';
+  } else {
+    exBlock.style.display = 'none';
+  }
+  positionTooltip(el);
+  tooltip.classList.add('show');
+}
+
+function hideTooltip(delay) {
+  hideTimer = setTimeout(function() { tooltip.classList.remove('show'); }, delay || 0);
+}
+
+// Hover on terms
+document.addEventListener('mouseover', function(e) {
+  const term = e.target.closest('.gterm');
+  if (term) showTooltip(term);
+});
+document.addEventListener('mouseout', function(e) {
+  const term = e.target.closest('.gterm');
+  if (term) hideTooltip(200);
+});
+// Stay open when hovering tooltip itself
+tooltip.addEventListener('mouseenter', function() { clearTimeout(hideTimer); });
+tooltip.addEventListener('mouseleave', function() { hideTooltip(100); });
+// Mobile: click to toggle
+document.addEventListener('click', function(e) {
+  const term = e.target.closest('.gterm');
+  if (term) { e.stopPropagation(); if (tooltip.classList.contains('show')) hideTooltip(0); else showTooltip(term); }
+  else { hideTooltip(0); }
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') hideTooltip(0);
+});
+
+// ── AUTO-WRAP ALL GLOSSARY TERMS IN COURSE TEXT ──
+function autoWrapTerms() {
+  // Build term list from DOM-sourced glossary (longest first to avoid partial matches)
+  const terms = Object.keys(GLOSSARY).sort(function(a, b) { return b.length - a.length; });
+  const skipTags = new Set(['SCRIPT','STYLE','A','BUTTON','CODE','PRE','H1','H2','H3']);
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function wrapTextNode(node) {
+    const original = node.textContent;
+    let html = original;
+    let matched = false;
+    for (const term of terms) {
+      // Use word boundary; for multi-word terms the boundary applies at outer edges
+      const re = new RegExp('(?<![\\w\\-])' + escapeRe(term) + '(?![\\w\\-])', 'g');
+      if (re.test(html)) {
+        matched = true;
+        html = html.replace(re, '<span class="gterm" data-gterm="' + term + '">' + term + '</span>');
+      }
+    }
+    if (!matched) return;
+    const wrapper = document.createElement('span');
+    wrapper.innerHTML = html;
+    node.parentNode.replaceChild(wrapper, node);
+  }
+
+  function walkEl(el) {
+    if (el.classList && (el.classList.contains('gterm') || el.classList.contains('term') || el.classList.contains('g-item'))) return;
+    if (skipTags.has(el.tagName)) return;
+    const children = Array.from(el.childNodes);
+    children.forEach(function(child) {
+      if (child.nodeType === 3) { // text node
+        wrapTextNode(child);
+      } else if (child.nodeType === 1) {
+        walkEl(child);
+      }
+    });
+  }
+
+  document.querySelectorAll('.page .content').forEach(function(content) {
+    if (content.closest('#page-glossary')) return; // don't wrap the glossary itself
+    walkEl(content);
+  });
+}
+
+// ── INTERVIEW PAGINATION ──
+let currentQ = 0;
+let answeredCount = 0;
+const TOTAL_Q = 20;
+let qCards = [];
+let answeredSet = new Set();
+
+const MILESTONES = {
+  5:  { emoji: '🔥', msg: 'Getting warmed up — 5 down, 15 to go.' },
+  10: { emoji: '💪', msg: "Halfway there. You're building real fluency now." },
+  15: { emoji: '🚀', msg: '15 of 20 — almost interview-ready.' },
+  20: { emoji: '🏆', msg: "All 20 done. You're ready for this interview." }
+};
+
+function initPagination() {
+  qCards = Array.from(document.querySelectorAll('#page-interview .q-card'));
+
+  // Add answered badge to each card
+  qCards.forEach(function(card) {
+    const meta = card.querySelector('.q-meta');
+    if (meta && !meta.querySelector('.q-answered-badge')) {
+      const badge = document.createElement('span');
+      badge.className = 'q-answered-badge';
+      badge.textContent = '✓ Practiced';
+      meta.appendChild(badge);
+    }
+  });
+
+  // Build nav bar (shared, lives after the q-card area)
+  const interviewContent = document.querySelector('#page-interview .content');
+  const nav = document.createElement('div');
+  nav.className = 'q-nav';
+  nav.id = 'q-nav';
+  nav.innerHTML = `
+    <button class="q-nav-btn" id="q-prev" onclick="goToQuestion(currentQ - 1)">← Prev</button>
+    <div class="q-nav-center">
+      <div class="q-nav-pos" id="q-nav-pos">Question 1 of 20</div>
+      <div class="q-dots" id="q-dots"></div>
+    </div>
+    <button class="q-nav-btn" id="q-next" onclick="goToQuestion(currentQ + 1)">Next →</button>
+  `;
+  // Insert nav after last q-card (before end of content)
+  const lastCard = qCards[qCards.length - 1];
+  lastCard.parentNode.insertBefore(nav, lastCard.nextSibling);
+
+  // Build dots
+  const dotsEl = document.getElementById('q-dots');
+  qCards.forEach(function(_, i) {
+    const dot = document.createElement('span');
+    dot.className = 'q-dot';
+    dot.title = 'Q' + (i + 1);
+    dot.onclick = (function(idx) { return function() { goToQuestion(idx); }; })(i);
+    dot.id = 'dot-' + i;
+    dotsEl.appendChild(dot);
+  });
+
+  goToQuestion(0);
+}
+
+function goToQuestion(idx) {
+  if (idx < 0 || idx >= qCards.length) return;
+  // Hide all, show current
+  qCards.forEach(function(c) { c.classList.remove('current'); });
+  currentQ = idx;
+  qCards[currentQ].classList.add('current');
+  // Scroll to top of interview page
+  document.querySelector('.main').scrollTo(0, 0);
+  // Update nav buttons
+  document.getElementById('q-prev').disabled = currentQ === 0;
+  const nextBtn = document.getElementById('q-next');
+  nextBtn.disabled = currentQ === qCards.length - 1;
+  nextBtn.classList.remove('next-ready');
+  nextBtn.textContent = currentQ === qCards.length - 1 ? 'Done ✓' : 'Next →';
+  // Update position label
+  document.getElementById('q-nav-pos').textContent = 'Question ' + (currentQ + 1) + ' of ' + TOTAL_Q;
+  // Update dots
+  qCards.forEach(function(_, i) {
+    const dot = document.getElementById('dot-' + i);
+    dot.className = 'q-dot';
+    if (answeredSet.has(i)) dot.classList.add('dot-answered');
+    if (i === currentQ) dot.classList.add('dot-current');
+  });
+}
+
+function updateProgress() {
+  answeredCount = answeredSet.size;
+  const pct = (answeredCount / TOTAL_Q) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = answeredCount + ' of ' + TOTAL_Q + ' questions answered';
+  const m = MILESTONES[answeredCount];
+  if (m) {
+    document.getElementById('progress-emoji').textContent = m.emoji;
+    document.getElementById('progress-msg').textContent = m.msg;
+  }
+  // Refresh dots
+  if (qCards.length) goToQuestion(currentQ);
+}
+
+const pageMap = {
+  overview:     { id: 'page-overview',     title: 'Overview' },
+  jobrole:      { id: 'page-jobrole',      title: 'Section 0 — Target Role' },
+  fundamentals: { id: 'page-fundamentals', title: 'Module 1 — What Is Personalization?' },
+  algorithms:   { id: 'page-algorithms',   title: 'Module 2 — How Engines Work' },
+  walmart:      { id: 'page-walmart',      title: 'Module 3 — Walmart Context' },
+  ads:          { id: 'page-ads',          title: 'Module 4 — Ads vs. Recs' },
+  metrics:      { id: 'page-metrics',      title: 'Module 5 — Metrics' },
+  strategy:     { id: 'page-strategy',     title: 'Module 6 — PM Strategy' },
+  interview:    { id: 'page-interview',    title: 'Module 7 — Interview Prep' },
+  glossary:     { id: 'page-glossary',     title: 'Glossary' },
+};
+
+function navigate(key) {
+  if (!pageMap[key]) key = 'overview';
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageMap[key].id).classList.add('active');
+  // Update topbar
+  document.getElementById('topbar-title').textContent = pageMap[key].title;
+  // Update nav active state
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.page === key);
+  });
+  // Update hash & scroll
+  window.location.hash = key === 'overview' ? '' : key;
+  document.querySelector('.main').scrollTo(0, 0);
+  window.scrollTo(0, 0);
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleVideo(btn) {
+  const panel = btn.parentNode.querySelector('.video-collapsible');
+  const label = btn.querySelector('.video-toggle-label');
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  label.textContent = isOpen ? 'Show ↓' : 'Hide ↑';
+}
+
+function toggle(btn, panelId) {
+  const panel = document.getElementById(panelId);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  if (panelId.startsWith('h')) {
+    btn.textContent = isOpen ? '💡 Show Hints' : '💡 Hide Hints';
+  } else {
+    btn.textContent = isOpen ? '✓ Reveal Answer' : '▲ Hide Answer';
+    if (!isOpen) {
+      const card = btn.closest('.q-card');
+      const cardIdx = qCards.indexOf(card);
+      if (card && !answeredSet.has(cardIdx)) {
+        card.classList.add('answered');
+        answeredSet.add(cardIdx);
+        updateProgress();
+        // Highlight Next button to nudge forward
+        const nextBtn = document.getElementById('q-next');
+        if (nextBtn && !nextBtn.disabled) nextBtn.classList.add('next-ready');
+      }
+    }
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+window.addEventListener('load', () => {
+  const hash = window.location.hash.replace('#', '');
+  navigate(hash && pageMap[hash] ? hash : 'interview');
+  buildGlossaryFromDOM(); // pull all 27 terms from the glossary grid
+  autoWrapTerms();        // highlight them across all modules
+  initPagination();       // set up interview question pagination
+});
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash.replace('#', '');
+  navigate(hash && pageMap[hash] ? hash : 'interview');
+});
+
+</script>
+</body>
+</html>
